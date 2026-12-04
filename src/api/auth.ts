@@ -1,4 +1,4 @@
-import type { LoginAnswer, LoginRequest } from '~shared/api';
+import type { LoginAnswer, LoginRequest } from '~types/api';
 import { callApi } from './callApi';
 
 /** /api/login — email-only login, no password. */

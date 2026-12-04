@@ -1,7 +1,7 @@
 // Builds the result every task returns (TaskResult); not a task itself, so it lives in lib/.
-import type { TaskResult } from '~shared/taskResult';
+import type { TaskResult } from '~types/taskResult';
 
-export type { TaskResult } from '~shared/taskResult';
+export type { TaskResult } from '~types/taskResult';
 
 /** A task succeeded: `return success(data)` at the end of its `try`. */
 export const success = <T>(data: T): TaskResult<T> => ({ ok: true, data });

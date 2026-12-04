@@ -1,4 +1,4 @@
-import type { User } from '~shared/api';
+import type { User } from '~types/api';
 
 /** In-memory users, keyed by their (normalized) email. A user exists once they have logged in. */
 const users: Record<string, User> = {};

@@ -4,9 +4,9 @@ import { defineConfig } from 'vitest/config';
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 
-// ~/ = src/ (frontend) or server/src/ (backend), ~shared/ = shared/ —
+// ~/ = src/ (frontend) or server/src/ (backend), ~types/ = types/ —
 // keep in sync with "paths" in tsconfig.app.json and server/tsconfig.json
-const sharedAlias = { '~shared': path('./shared') };
+const typesAlias = { '~types': path('./types') };
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   resolve: {
-    alias: { ...sharedAlias, '~': path('./src') },
+    alias: { ...typesAlias, '~': path('./src') },
   },
   server: {
     // The backend in dev: `npm run dev:server` (see server/src/index.ts).
@@ -27,7 +27,7 @@ export default defineConfig({
         test: { name: 'web', environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
       },
       {
-        resolve: { alias: { ...sharedAlias, '~': path('./server/src') } },
+        resolve: { alias: { ...typesAlias, '~': path('./server/src') } },
         test: { name: 'server', environment: 'node', include: ['server/**/*.test.ts'] },
       },
     ],

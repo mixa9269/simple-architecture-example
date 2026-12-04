@@ -2,7 +2,7 @@
 description: Simple Architecture on the backend (Express in server/) — thin routes, tasks with the business logic, in-memory entities, the TVmaze abstraction, and what lives on the frontend vs the backend
 paths:
   - "server/**"
-  - "shared/**"
+  - "types/**"
 ---
 
 # Backend: `server/`
@@ -11,7 +11,7 @@ The same layers as on the frontend, without the View. The Express routes take th
 
 ```
 server/
-  tsconfig.json      # ~/ = server/src/, ~shared/ = shared/
+  tsconfig.json      # ~/ = server/src/, ~types/ = types/
   src/
     index.ts, app.ts # start the server; express, cors, json, routes, 404
     routes/          # HTTP only: parse input → call a task → sendResult
@@ -19,7 +19,7 @@ server/
     lib/             # result builders and other plumbing (not tasks)
     entities/        # in-memory data + the functions that update it
     <externalApi>/   # an external API: API object + transport + mapping to our types
-shared/
+types/
   api.ts             # the API contract (types only), imported by both sides
 ```
 
@@ -72,11 +72,11 @@ When in doubt: rules about **data** (what is returned, what is stored, what is a
 
 ## The contract
 
-- `shared/api.ts` holds only types: the data the API returns, the inputs it takes and `ApiError`. Import it with `import type … from '~shared/api'`, so nothing resolves it at runtime.
+- `types/api.ts` holds only types: the data the API returns, the inputs it takes and `ApiError`. Import it with `import type … from '~types/api'`, so nothing resolves it at runtime.
 - Change the contract first, then both sides. `tsc -b` checks both.
 
 ## Conventions
 
-- Same rules as the frontend: max 120 lines per file, `./` for the own folder, `~/` (= `server/src/`) for everything else, never `../`.
-- Tests (Vitest, `node` environment) live next to the code: tasks with a stubbed global `fetch` (check `result.ok` / `result.data`; spy on `console.error` in failure cases), routes through `supertest` on `createApp()`.
+- Same rules as the frontend: max 120 lines per file, relative paths inside a layer, `~/` (= `server/src/`) to another layer (see `sa-imports.md`).
+- Tests (Vitest, `node` environment) live in `__tests__/` next to the code they cover (see `sa-imports.md`): tasks with a stubbed global `fetch` (check `result.ok` / `result.data`; spy on `console.error` in failure cases), routes through `supertest` on `createApp()`.
 - Run: `npm run dev:server` (tsx watch, port 3001; Vite proxies `/api` in dev). Production: Render (`render.yaml`), `CORS_ORIGIN` = the Pages origin.

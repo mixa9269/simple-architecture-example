@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, useLocation } from 'react-router';
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 import { favoritesReceived } from '~/entities/favorites/favoritesSlice';
 import { sessionEnded, sessionStarted } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';

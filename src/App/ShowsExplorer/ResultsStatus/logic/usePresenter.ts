@@ -1,5 +1,16 @@
-import type { Props, ResultsStatusVariant } from '~/App/ShowsExplorer/ResultsStatus/types';
-import type { SearchStatus } from '~/App/ShowsExplorer/types';
+import { useStore } from 'zustand';
+import {
+  selectAppliedGenre,
+  selectError,
+  selectFilteredCount,
+  selectShownQuery,
+  selectStatus,
+  selectTotalCount,
+  selectWaitingFor,
+} from '../../entities/searchSelectors';
+import { searchStore, type SearchStatus } from '../../entities/searchStore';
+import type { ResultsStatusVariant } from '../types';
+import { retrySearch } from '../../tasks/retrySearch';
 import { formatSummary } from './formatSummary';
 import { useIsSlow } from './useIsSlow';
 
@@ -16,8 +27,14 @@ function getVariant(
   return status === 'success' ? 'empty' : 'none';
 }
 
-export function usePresenter(props: Props) {
-  const { status, query, genre, error, totalCount, filteredCount, waitingFor, onRetry } = props;
+export function usePresenter() {
+  const status = useStore(searchStore, selectStatus);
+  const query = useStore(searchStore, selectShownQuery);
+  const genre = useStore(searchStore, selectAppliedGenre);
+  const error = useStore(searchStore, selectError);
+  const totalCount = useStore(searchStore, selectTotalCount);
+  const filteredCount = useStore(searchStore, selectFilteredCount);
+  const waitingFor = useStore(searchStore, selectWaitingFor);
   const isSlow = useIsSlow(waitingFor, waitingFor !== null);
 
   return {
@@ -25,6 +42,6 @@ export function usePresenter(props: Props) {
     errorMessage: error ?? 'Something went wrong',
     emptyMessage: `Nothing found for “${query}”. Try another title.`,
     summary: formatSummary(totalCount, filteredCount, genre),
-    onRetry,
+    onRetry: retrySearch,
   };
 }

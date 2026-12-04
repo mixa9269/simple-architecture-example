@@ -1,4 +1,4 @@
-import type { ShowsQuery } from '~shared/api';
+import type { ShowsQuery } from '~types/api';
 import { badRequest, success, type ServerTaskResult } from '~/lib/taskResult';
 
 const asString = (value: unknown) => (typeof value === 'string' ? value.trim() : '');

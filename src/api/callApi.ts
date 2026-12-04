@@ -1,4 +1,4 @@
-import type { ApiError } from '~shared/api';
+import type { ApiError } from '~types/api';
 
 /** Our backend: VITE_API_URL in production (Render), same origin in dev (Vite proxies /api). */
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');

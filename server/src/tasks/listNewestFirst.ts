@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 import { listFavorites } from '~/entities/favorites';
 
 /** The user's favorite shows, newest first — a rule of the answer, so it lives in a task, not in the entity. */

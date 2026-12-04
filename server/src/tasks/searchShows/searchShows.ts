@@ -1,5 +1,5 @@
-import type { ShowsPage, ShowsQuery } from '~shared/api';
-import { loadCached } from '~/tasks/loadCached';
+import type { ShowsPage, ShowsQuery } from '~types/api';
+import { loadCached } from '../loadCached';
 import { failure, success, type ServerTaskResult } from '~/lib/taskResult';
 import { mapShow } from '~/tvmaze/mapShow';
 import { tvmaze } from '~/tvmaze/tvmaze';

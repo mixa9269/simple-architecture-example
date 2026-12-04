@@ -42,7 +42,7 @@ The same shape for an external API the server calls: one folder per API (in this
 ## Rules
 
 - **One file per domain**, assembled in one object (`api.ts` / `tvmaze.ts`). Methods are named by what they do in the domain: `search`, `get`, `list`, `toggle`.
-- **Methods are thin arrow functions**: build the path/params, call the transport, return the typed answer (types from `~shared/api` or the raw API types). No business logic, no store, no state.
+- **Methods are thin arrow functions**: build the path/params, call the transport, return the typed answer (types from `~types/api` or the raw API types). No business logic, no store, no state.
 - **They throw** (the transport throws an `Error` with the server's message) and **catch nothing**. The calling task catches and turns the error into a result (see `sa-tasks-layer.md`).
 - They take an `AbortSignal` when the call can be cancelled.
 - **Only tasks call the API object.** Presenters and Views never do. Tasks never call the transport (`callApi`, `requestTvmaze`) or `fetch` directly.

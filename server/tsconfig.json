@@ -12,8 +12,8 @@
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Imports outside the own folder: ~/ = server/src/, ~shared/ = shared/ (.claude/rules/sa-backend.md) */
-    "paths": { "~/*": ["./src/*"], "~shared/*": ["../shared/*"] },
+    /* Imports outside the own folder: ~/ = server/src/, ~types/ = types/ (.claude/rules/sa-backend.md) */
+    "paths": { "~/*": ["./src/*"], "~types/*": ["../types/*"] },
 
     /* Linting */
     "strict": true,
@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../shared"]
+  "include": ["src", "../types"]
 }

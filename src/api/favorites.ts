@@ -1,4 +1,4 @@
-import type { FavoritesAnswer, ToggleFavoriteAnswer } from '~shared/api';
+import type { FavoritesAnswer, ToggleFavoriteAnswer } from '~types/api';
 import { callApi } from './callApi';
 
 /** /api/favorites — the favorites of the given user, kept on the server. */

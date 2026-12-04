@@ -32,8 +32,9 @@ Homework #3 (authentication & personal favorites):
 - stars react **instantly** (optimistic UI): the store changes before the server answers, the answer replaces it, a failure rolls the star back
 - a **guest** can search and browse; a star shows a toast and leads to the login page, and after login the user comes back to the same search
 - routing with `react-router` (`HashRouter`, so a reload works on GitHub Pages); navigation lives in presenters
+- after the review: the search lives in a **local zustand store** of ShowsExplorer, so every child (field, genres, pagination, list) reads it and calls its own task instead of getting props; the device storage is `src/storage/` (`storage.session.read()`, private keys); the client/server types are in `types/`
 
-Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications), Redux Toolkit, React Router, CSS Modules, Express, Vitest.
+Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications), Redux Toolkit, zustand, React Router, CSS Modules, Express, Vitest.
 
 ## API
 
@@ -45,7 +46,7 @@ Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications)
 | POST | `/api/favorites/:id/toggle` | `{ show, isFavorite, favorites }` |
 | GET | `/api/health` | `{ ok: true }` |
 
-Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`shared/api.ts`](shared/api.ts). The data lives in the server's memory: a restart clears the cache, the users and the favorites (the app then asks to log in again).
+Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts). The data lives in the server's memory: a restart clears the cache, the users and the favorites (the app then asks to log in again).
 
 ## Run
 
@@ -53,7 +54,7 @@ Favorites requests identify the user by the `X-User-Email` header; an email that
 npm i
 npm run dev        # web on http://localhost:5173 + API on http://localhost:3001 (Vite proxies /api)
 npm run lint       # ESLint incl. Simple Architecture rules
-npm run typecheck  # frontend + backend + shared contract
+npm run typecheck  # frontend + backend + the types/ both use
 npm test           # Vitest: projects "web" (jsdom) and "server" (node)
 npm run build
 ```
@@ -78,12 +79,12 @@ Architecture rules for Claude Code live in [`.claude/rules`](.claude/rules):
 - A task is a verb-named arrow function: `try { await api.x.y() } catch (error) { console.error }`, returning `{ ok, data }` / `{ ok: false, error }`; no React, no Mantine; writes the store via `store.dispatch`. The presenter branches on `result.ok`; toasts and navigation stay in the presenter
 - Direction of dependencies: View → Presenter → Tasks → Store, code that changes often depends on code that changes rarely, no import cycles; layers talk through contracts (the presenter designs what it wants from a task, the View what it wants from its presenter)
 - Routing: pages are route components, navigation and URL state only in presenters, tasks never navigate
-- Store = global data only (the session and the favorites), get/set, no logic; loading, errors and a screen's data stay in its presenter
+- Stores are get/set only: the global Redux store for app-wide data (the session and the favorites); a local zustand store when a feature's children can't keep their logic because it depends on shared state (the search); the device storage through `storage.*`, used only by tasks
 - Backend: thin Express routes → tasks (no `express` imports) → in-memory entities. Data rules live on the server, presentation on the client
 - No `setState` during render; requests are objects in state, cancelled with `AbortController`
-- `types.ts` with `Props` next to each component; imports outside the own folder via `~/`, never `../`
+- `types.ts` with `Props` next to each component; imports by tree branch: relative inside a branch, `~/` only for shared code, never into a sibling branch
 - Max 120 lines per file; tree-shaped component folders; `components/` folders hold reusable components only
 
-ESLint enforcement ([`eslint/simple-architecture.js`](eslint/simple-architecture.js)): file size, hooks in Views, whole props, `../` imports, the presenter in `logic/`, no React/Mantine/`fetch`/transport in tasks, arrow functions in tasks and API objects, no Express in server tasks/entities; per-layer import boundaries and `import-x/no-cycle` ([`eslint/simple-architecture-dependencies.js`](eslint/simple-architecture-dependencies.js)).
+ESLint enforcement ([`eslint/simple-architecture.js`](eslint/simple-architecture.js)): file size, hooks in Views, whole props, import paths by tree branch ([`eslint/importPathsRule.js`](eslint/importPathsRule.js)), the presenter in `logic/`, no React/Mantine/`fetch`/transport in tasks, arrow functions in tasks and API objects, no Express in server tasks/entities; per-layer import boundaries and `import-x/no-cycle` ([`eslint/simple-architecture-dependencies.js`](eslint/simple-architecture-dependencies.js)).
 
 Course materials are kept locally in `course-materials/` (git-ignored).

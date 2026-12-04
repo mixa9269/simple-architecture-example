@@ -1,4 +1,4 @@
-import type { LoginAnswer } from '~shared/api';
+import type { LoginAnswer } from '~types/api';
 import { registerUser } from '~/entities/users';
 import { badRequest, failure, success, type ServerTaskResult } from '~/lib/taskResult';
 

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 /**
  * The list to show while the Drawer is open.

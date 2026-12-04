@@ -9,13 +9,6 @@ import importX from 'eslint-plugin-import-x';
 const DEPS = 'see .claude/rules/sa-dependencies.md';
 const TESTS = ['**/*.test.{js,ts,tsx}', '**/*TestUtils.{js,ts}'];
 
-// Own folder and own children: './…'. Anything further up: '~/…' (see .claude/rules/sa-imports.md).
-const PARENT_IMPORTS = {
-  regex: '^\\.\\./',
-  message:
-    "Simple Architecture: import from outside the own folder via '~/…' (see .claude/rules/sa-imports.md).",
-};
-
 const REACT_HOOKS = [
   'useState',
   'useEffect',
@@ -41,7 +34,8 @@ const banPath = (name, why) => ({ name, message: `Simple Architecture: ${why} ($
 // Module patterns (import paths have no extension).
 const APP = '^~/App/';
 const API = '^~/api/';
-const ENTITIES = '^~/entities/';
+const ENTITIES = '(^~/|/)entities/'; // the global store and local feature stores (Feature/entities/)
+const STORAGE = '^~/storage/';
 const TASKS = '(^|/)tasks/';
 const HOOK = '(^|/)use[A-Z][^/]*$';
 const VIEW = '(^|/)([A-Z][A-Za-z0-9]*)/\\2$'; // Folder/Folder = a component's View
@@ -61,7 +55,7 @@ const restrictImports = (name, files, { paths = [], patterns = [], ignores = TES
   files,
   ignores,
   rules: {
-    'no-restricted-imports': ['error', { paths, patterns: [PARENT_IMPORTS, ...patterns] }],
+    'no-restricted-imports': ['error', { paths, patterns }],
   },
 });
 
@@ -88,6 +82,7 @@ export default [
       banRegex(ENTITIES, 'a View gets everything from its presenter, not from the store'),
       banRegex(API, 'a View never calls the server; its presenter calls a task'),
       banRegex(TASKS, 'a View never calls tasks; its presenter does'),
+      banRegex(STORAGE, 'a View never touches the device storage; tasks do'),
     ],
   }),
 
@@ -97,6 +92,7 @@ export default [
     patterns: [
       banRegex(API, 'a presenter calls tasks; only tasks call the API object'),
       banRegex(VIEW, 'a presenter serves its View; it does not import Views'),
+      banRegex(STORAGE, 'a presenter calls tasks; only tasks use the device storage'),
     ],
   }),
 
@@ -114,14 +110,15 @@ export default [
     ],
   }),
 
-  // Entities (the store) → RTK, ~shared, lib; nothing above.
-  restrictImports('entities', ['src/entities/**/*.{js,ts}'], {
+  // Entities (the store) → RTK, ~types, lib; nothing above.
+  restrictImports('entities', ['src/**/entities/**/*.{js,ts}'], {
     paths: REACT_AND_UI(`${LOW}: the store knows nothing about React`),
     patterns: [
       MANTINE(LOW),
       banRegex(APP, `${LOW}: the store knows nothing about components`),
       banRegex(API, `${LOW}: the store makes no requests, tasks do`),
       banRegex(TASKS, `${LOW}: tasks use the store, not the other way round`),
+      banRegex(STORAGE, `${LOW}: tasks use the device storage, not the store`),
     ],
   }),
 
@@ -131,8 +128,14 @@ export default [
     patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW)],
   }),
 
-  // lib/ and shared/ → nothing app-specific.
-  restrictImports('lib', ['src/lib/**/*.{js,ts}', 'shared/**/*.ts'], {
+  // Device storage → its own modules only (keys stay private), like the API object.
+  restrictImports('storage', ['src/storage/**/*.{js,ts}'], {
+    paths: REACT_AND_UI(LOW),
+    patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW), banRegex(API, LOW)],
+  }),
+
+  // lib/ and types/ → nothing app-specific.
+  restrictImports('lib', ['src/lib/**/*.{js,ts}', 'types/**/*.ts'], {
     paths: REACT_AND_UI(LOW),
     patterns: [
       MANTINE(LOW),
@@ -140,6 +143,7 @@ export default [
       banRegex(ENTITIES, LOW),
       banRegex(API, LOW),
       banRegex(TASKS, LOW),
+      banRegex(STORAGE, LOW),
     ],
   }),
 
@@ -169,7 +173,7 @@ export default [
   // No circular imports anywhere, also through several files.
   {
     name: 'simple-architecture/deps-no-cycle',
-    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'shared/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'types/**/*.ts'],
     plugins: { 'import-x': importX },
     settings: {
       // TypeScript files are parsed for the import graph (by default import-x reads only .js).

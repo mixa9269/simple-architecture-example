@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { Show } from '~shared/api';
-import type { RootState } from '~/entities/store';
+import type { Show } from '~types/api';
+import type { RootState } from '../store';
 
 /** Mirror of the favorites kept on the server (the server decides, the store only remembers). */
 interface FavoritesState {

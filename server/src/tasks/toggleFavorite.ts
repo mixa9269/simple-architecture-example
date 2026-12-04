@@ -1,7 +1,7 @@
-import type { ToggleFavoriteAnswer } from '~shared/api';
+import type { ToggleFavoriteAnswer } from '~types/api';
 import { addFavorite, hasFavorite, removeFavorite } from '~/entities/favorites';
 import { failure, success, type ServerTaskResult } from '~/lib/taskResult';
-import { loadCached } from '~/tasks/loadCached';
+import { loadCached } from './loadCached';
 import { mapShow } from '~/tvmaze/mapShow';
 import { tvmaze } from '~/tvmaze/tvmaze';
 import { listNewestFirst } from './listNewestFirst';

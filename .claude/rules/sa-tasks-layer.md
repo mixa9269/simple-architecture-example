@@ -33,7 +33,7 @@ export const loadHomePageVideos = async (): Promise<TaskResult<Video[]>> => {
 - **One task = one exported function.** When it outgrows 120 lines, it becomes a folder (`tasks/checkout/checkout.ts` + helpers), but from outside it is still one call. Helpers in a tasks folder are arrow functions too.
 - It calls servers through the **API object** inside `try`: `await api.cart.add(productId)` (see `sa-api-layer.md`).
 - In `catch` it **logs** the error (`console.error`) and **reports** it. It never swallows it: the caller must know the task failed.
-- It **returns a result**, `TaskResult<T>` from `~shared/taskResult`: `{ ok: true, data }` or `{ ok: false, error }`. Build it with the helpers in `src/lib/taskResult.ts` (`server/src/lib/taskResult.ts` on the server):
+- It **returns a result**, `TaskResult<T>` from `~types/taskResult`: `{ ok: true, data }` or `{ ok: false, error }`. Build it with the helpers in `src/lib/taskResult.ts` (`server/src/lib/taskResult.ts` on the server):
   - `success(data)`;
   - `failure(error, signal?)`: logs (except for a cancelled request) and returns the error message.
 
@@ -100,11 +100,23 @@ export const toggleFavorite = async (item: Item): Promise<TaskResult<ToggleResul
 };
 ```
 
+## Tasks over a local store
+
+In a feature with a local store (see `sa-entities.md`), tasks are the only writers and they read their own inputs from it, so a child needs no props to act:
+
+```ts
+// Shop/tasks/openPage.ts — called by the pagination; the query and the filter come from the store
+export const openPage = (page: number) => {
+  const { params } = productsStore.getState();
+  return params ? loadProducts({ ...params, page }) : undefined;
+};
+```
+
 ## What a task may use
 
 - The **API object**: `api.*` on the frontend, the external-API object (e.g. `tvmaze.*`) on the server.
 - **Stores directly**, for **global data only**: `import { store } from '~/entities/store'`, then `store.dispatch(…)` / `store.getState()` (see `sa-entities.md`). No redux-thunk, redux-saga or other middlemen. Everything else is returned to the presenter.
-- Other tasks, pure helpers, `~shared/*` types.
+- Other tasks, pure helpers, `~types/*` types.
 - An `AbortSignal` parameter when the work can be cancelled. Pass it to the API method and to `failure(error, signal)`.
 
 ## What a task never does
@@ -131,7 +143,7 @@ catch (error) { notifications.show(…); }                               // UI i
 
 ## Module state
 
-A task module may keep **non-serializable runtime handles** when the task itself owns them (e.g. a socket connection it reuses). Data goes back to the presenter (or to the store when it is global) — not into module variables.
+A task module may keep **non-serializable runtime handles** when the task itself owns them (e.g. a socket connection it reuses, or the `AbortController` of the one search request in flight: `Feature/tasks/searchRequest.ts` with `replaceRequest()` / `cancelRequest()`). Data goes back to the presenter or into a store — not into module variables.
 
 Cancellation and debounce of a screen belong to the **owner of the screen's state** — its presenter: it creates the `AbortController`, passes `signal` to the task and ignores an aborted result (see `sa-presenter-layer.md`). The task only takes the `signal` and passes it on:
 
@@ -154,8 +166,8 @@ export const loadProducts = async (
 Same idea as `components/` (see `sa-reusable-components.md`):
 
 - Used by one component → `Component/logic/tasks/`.
-- Reused by several components of one subtree → a `tasks/` folder at the level of their nearest common ancestor, next to its `logic/` (e.g. `Catalog/tasks/` used by `Catalog/Filters` and `Catalog/List`). Only components **below** that level import from it. Before adding one, check that the state really can't stay in the common ancestor's presenter, calling a single task there.
+- Reused by several components of one subtree → a `tasks/` folder at the level of their nearest common ancestor, next to its `logic/` (e.g. `Catalog/tasks/` used by `Catalog/Filters` and `Catalog/List`; the tasks over a local store live there too, next to `Catalog/entities/`). Only components **below** that level import from it. Before adding one, check that the state really can't stay in the common ancestor's presenter, calling a single task there.
 - Reused across the app → global `src/tasks/`.
 - Backend tasks → `server/src/tasks/` (see `sa-backend.md`).
 
-A `tasks/` folder holds **only tasks**, the helpers they are split into (`tasks/checkout/buildOrder.ts`) and their tests/test utils. Plumbing that is not a use case (result builders, small utilities shared by many layers) goes to `lib/`: `src/lib/`, `server/src/lib/`.
+A `tasks/` folder holds **only tasks**, the helpers they are split into (`tasks/checkout/buildOrder.ts`) and their tests (in `__tests__/`). Plumbing that is not a use case (result builders, small utilities shared by many layers) goes to `lib/`: `src/lib/`, `server/src/lib/`.

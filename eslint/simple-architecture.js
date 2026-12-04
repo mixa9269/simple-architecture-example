@@ -6,6 +6,7 @@
 //        sa-logic-folder.md, sa-tasks-layer.md, sa-backend.md, sa-dependencies.md
 // Import boundaries between layers and the no-cycle check: ./simple-architecture-dependencies.js
 
+import { importPathsPlugin } from './importPathsRule.js';
 import dependencies from './simple-architecture-dependencies.js';
 
 const VIEW_HINT =
@@ -13,13 +14,6 @@ const VIEW_HINT =
 
 const PROPS_HINT =
   'Simple Architecture: take props whole as `props: Props` and pass them on as usePresenter(props) (see .claude/rules/sa-presenter-layer.md).';
-
-// Own folder and own children: './…'. Anything further up: '~/…' (see .claude/rules/sa-imports.md).
-const PARENT_IMPORTS = {
-  regex: '^\\.\\./',
-  message:
-    "Simple Architecture: import from outside the own folder via '~/…' (see .claude/rules/sa-imports.md).",
-};
 
 const API_HINT =
   'Simple Architecture: tasks call the API object — `await api.shows.search(…)` / `await tvmaze.shows.get(id)` (see .claude/rules/sa-api-layer.md).';
@@ -34,16 +28,16 @@ const ARROW_ONLY = [
   { selector: 'ExportNamedDeclaration > FunctionDeclaration', message: ARROW_HINT },
 ];
 
-const ALL_CODE = ['src/**/*.{js,jsx,ts,tsx}', 'server/**/*.ts', 'shared/**/*.ts'];
+const ALL_CODE = ['src/**/*.{js,jsx,ts,tsx}', 'server/**/*.ts', 'types/**/*.ts'];
 
 
 export default [
   {
-    name: 'simple-architecture/imports',
+    // Relative inside the own branch, '~/' to shared code, never a sibling branch (sa-imports.md).
+    name: 'simple-architecture/import-paths',
     files: ALL_CODE,
-    rules: {
-      'no-restricted-imports': ['error', { patterns: [PARENT_IMPORTS] }],
-    },
+    plugins: { 'simple-architecture-paths': importPathsPlugin },
+    rules: { 'simple-architecture-paths/import-paths': 'error' },
   },
   {
     name: 'simple-architecture/presenter-props',

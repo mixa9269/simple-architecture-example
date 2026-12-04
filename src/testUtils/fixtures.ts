@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 export function makeShow(overrides: Partial<Show> = {}): Show {
   return {

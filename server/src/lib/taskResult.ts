@@ -1,5 +1,5 @@
 // Builds the result every task returns (TaskResult); not a task itself, so it lives in lib/.
-import type { TaskResult } from '~shared/taskResult';
+import type { TaskResult } from '~types/taskResult';
 import { TvmazeError } from '~/tvmaze/requestTvmaze';
 
 /** Why a task failed; routes turn the kind into an HTTP status (routes/sendResult.ts). */

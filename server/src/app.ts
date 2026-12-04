@@ -1,8 +1,8 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { authRoutes } from './routes/authRoutes';
-import { favoritesRoutes } from './routes/favoritesRoutes';
-import { showsRoutes } from './routes/showsRoutes';
+import { authRoutes } from '~/routes/authRoutes';
+import { favoritesRoutes } from '~/routes/favoritesRoutes';
+import { showsRoutes } from '~/routes/showsRoutes';
 
 /** Allowed origins, comma-separated (e.g. the GitHub Pages site); any origin when not set. */
 function getCorsOrigin(): string[] | boolean {

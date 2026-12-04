@@ -2,7 +2,7 @@ import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
-import type { Props } from '~/App/components/FavoriteStar/types';
+import type { Props } from '../types';
 import { selectIsFavorite } from '~/entities/favorites/favoritesSlice';
 import { selectIsLoggedIn } from '~/entities/session/sessionSlice';
 import { getErrorToast, getToggleToast } from './getToggleToast';

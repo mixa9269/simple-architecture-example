@@ -1,4 +1,4 @@
-import type { Show, ShowsPage } from '~shared/api';
+import type { Show, ShowsPage } from '~types/api';
 import { collectGenres } from './collectGenres';
 import { filterByGenre } from './filterByGenre';
 import { clampPage, getTotalPages, paginate } from './paginate';

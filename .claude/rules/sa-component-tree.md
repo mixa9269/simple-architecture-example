@@ -14,7 +14,7 @@ ProductCard/
   types.ts              # Props + other types of this component — only if it has any
   styles.module.css     # CSS Module(s)
   logic/                # only if the component has logic (see sa-logic-folder.md)
-    usePresenter.ts     # Presenter + smaller hooks + helpers + tests
+    usePresenter.ts     # Presenter + smaller hooks + helpers; their tests in logic/__tests__/
     tasks/              # business logic of this component (see sa-tasks-layer.md)
 ```
 
@@ -26,7 +26,7 @@ ProductCard/
 
 A component used in **only one place** lives **inside the folder of the component that uses it**. Nesting depth is unlimited — the folder tree should mirror what the user sees on screen, so you can find any component by walking the UI.
 
-Import with the duplicated name: `import { ProductCard } from './ProductCard/ProductCard';` (no `index.tsx` files). Imports from outside the own folder go through `~/` (see `sa-imports.md`).
+Import with the duplicated name: `import { ProductCard } from './ProductCard/ProductCard';` (no `index.tsx` files). Inside the branch imports are relative, shared code goes through `~/`, sibling branches are never imported (see `sa-imports.md`).
 
 ## Styles
 

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 export interface FavoriteEntry {
   show: Show;

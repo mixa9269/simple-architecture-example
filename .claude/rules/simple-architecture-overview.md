@@ -7,7 +7,7 @@ This project follows **Simple Architecture**, a React architecture inspired by *
 | **V** | View | the component: JSX + `usePresenter(props)` |
 | **I** | Interactor = use case = **Task** | plain verb-named functions in `logic/tasks/` (or `src/tasks/` when reused); the business logic |
 | **P** | Presenter | `logic/usePresenter.ts` + hooks: calls tasks, keeps the screen's data from them, UI state, handlers, toasts/navigation |
-| **E** | Entity | the Redux Toolkit store in `src/entities/`: global data only, get/set |
+| **E** | Entity | stores, get/set only: the global Redux Toolkit store in `src/entities/` (app-wide data) and local zustand stores of a feature in `Feature/entities/` |
 | **R** | Router | `react-router` (`HashRouter`): pages are route components; navigation and URL state are environment-specific, so they stay in the presenter layer (no own layer) |
 
 The app has its own **backend** (`server/`, Express) with the same idea: thin routes → tasks → in-memory entities.
@@ -15,7 +15,7 @@ The app has its own **backend** (`server/`, Express) with the same idea: thin ro
 **Dependencies point one way** — display depends on business logic, code that changes often on code that changes rarely, no cycles; neighbouring layers talk through contracts (see `sa-dependencies.md`):
 
 ```
-main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → callApi        all → lib/, ~shared/
+main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → callApi        all → lib/, ~types/
 ```
 
 ## Rules
@@ -29,11 +29,12 @@ main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → c
 | All JS logic of a component lives in its `logic/` folder; tasks in `logic/tasks/` | `sa-logic-folder.md` |
 | A task = verb-named arrow function with a contract designed by its caller: `try { await api.x.y() } catch { log }` → returns `{ ok, data \| error }`; no React, no UI library, no display imports; writes the store only for global data | `sa-tasks-layer.md` |
 | Servers are called through an API object `api.<domain>.<method>()` (`tvmaze.*` on the server): thin typed arrows, only tasks call it | `sa-api-layer.md` |
-| Entities = Redux Toolkit store for global data only (the session and the favorites), get/set, no logic; minimize what is stored and who reads it; loading, errors and a screen's data stay in its presenter | `sa-entities.md` |
+| Entities = stores, get/set, no logic: the global Redux Toolkit store for app-wide data (the session, the favorites); a local zustand store when a feature's children can't keep their logic because it depends on shared state; otherwise a screen's data stays in its presenter | `sa-entities.md` |
+| The device storage through `storage.<kind>.<method>()` in `src/storage/`: one module per kind of data, private keys, only tasks use it | `sa-storage.md` |
 | Backend: thin Express routes, tasks without `express`, `const cache = {}` / `const favorite = {}` entities; data rules on the server, presentation on the client | `sa-backend.md` |
 | Max **120 lines** per file (ESLint `max-lines`), frontend and backend | `sa-file-size-120.md` |
 | Each component has its own folder (View, `types.ts` with `Props`, `*.module.css`, `logic/`); single-use children nest inside the parent; folders mirror the UI | `sa-component-tree.md` |
-| Own folder and own children via `./`, anything further via `~/` (= `src/` or `server/src/`), the contract via `~shared/`, never `../` | `sa-imports.md` |
+| Imports by tree branch: relative inside the own branch (up and down), `~/` (= `src/` or `server/src/`) only for shared code, never into a sibling branch; the contract via `~types/` | `sa-imports.md` |
 | `components/` folders hold reusable components only, used only below in the tree (same for `src/tasks/`) | `sa-reusable-components.md` |
 
 Styles: CSS Modules (`styles.module.css`, may be split into several `*.module.css` in one folder) + CSS variables, no preprocessors.
@@ -52,13 +53,13 @@ ESLint enforcement: `eslint/simple-architecture.js` + `eslint/simple-architectur
 The rules describe patterns; the code itself is the map. Read the folders instead of relying on a list here.
 
 - `src/App/` — the component tree; folders mirror the UI (`sa-component-tree.md`).
-- `src/api/` — the API object over `callApi`; `src/entities/` — the store (global data only); `src/lib/` — plumbing that is not a task.
+- `src/api/` — the API object over `callApi`; `src/storage/` — the device storage object; `src/entities/` — the global store; `src/lib/` — plumbing that is not a task.
 - `server/src/` — routes → tasks → entities, plus one folder per external API (`sa-backend.md`).
-- `shared/` — types both sides share: the API contract and `TaskResult`.
+- `types/` — types both sides use: the API contract and `TaskResult` (named for what is inside, not "shared").
 - `eslint/` — the enforced part of these rules.
 
-Reference implementations worth copying: a screen that owns its data — `src/App/ShowsExplorer/logic/`; global data with a task writing the store — the favorites (`src/entities/favorites/`, `FavoriteStar`); the session and a page with redirects — `src/entities/session/`, `src/tasks/`, `src/App/LoginPage/`.
+Reference implementations worth copying: a feature with a local store, children that own their logic — `src/App/ShowsExplorer/` (`entities/`, `tasks/`); global data with a task writing the store — the favorites (`src/entities/favorites/`, `FavoriteStar`); the session and a page with redirects — `src/entities/session/`, `src/tasks/`, `src/App/LoginPage/`.
 
-Tests (Vitest) live next to the code they cover: pure functions, hooks and presenters (`renderHook`), tasks with a stubbed `fetch`. No tests of Mantine rendering. Two Vitest projects: `web` (jsdom, `src/`) and `server` (node, `server/`).
+Tests (Vitest) live in `__tests__/` next to the code they cover and import it relatively (`../usePresenter`): pure functions, hooks and presenters (`renderHook`), tasks with a stubbed `fetch`. Shared test helpers: `src/testUtils/` for the app, `Feature/testUtils/` for one feature's subtree (`ShowsExplorer/testUtils/searchTestUtils.ts`). No tests of Mantine rendering. Two Vitest projects: `web` (jsdom, `src/`) and `server` (node, `server/`).
 
 Goal of the architecture: minimize the human effort to build **and maintain** the system. When in doubt, choose the option that makes the code easier to change later: more small files, clearer abstractions.

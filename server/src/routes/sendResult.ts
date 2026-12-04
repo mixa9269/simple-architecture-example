@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import type { ApiError } from '~shared/api';
+import type { ApiError } from '~types/api';
 import type { ServerTaskResult, TaskError } from '~/lib/taskResult';
 
 const STATUS: Record<TaskError['kind'], number> = {

@@ -1,4 +1,4 @@
-import type { FavoritesAnswer } from '~shared/api';
+import type { FavoritesAnswer } from '~types/api';
 import { failure, success, type ServerTaskResult } from '~/lib/taskResult';
 import { listNewestFirst } from './listNewestFirst';
 import { requireUser } from './requireUser';

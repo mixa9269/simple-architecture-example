@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 import type { TvmazeSearchItem, TvmazeShow } from '~/tvmaze/types';
 
 export function makeShow(overrides: Partial<Show> = {}): Show {

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 /** The list with the show toggled: removed if it is there, otherwise put first (newest first). */
 export const toggleInList = (shows: Show[], show: Show): Show[] =>

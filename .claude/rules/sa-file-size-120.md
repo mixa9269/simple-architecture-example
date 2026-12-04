@@ -5,7 +5,7 @@ paths:
   - "src/**/*.tsx"
   - "src/**/*.css"
   - "server/**/*.ts"
-  - "shared/**/*.ts"
+  - "types/**/*.ts"
 ---
 
 # Max 120 lines per file

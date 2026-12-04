@@ -17,6 +17,8 @@ Components inside `components/` follow the same folder structure (`Chip/Chip.tsx
 
 A component may import from a `components/` folder that sits in one of its **ancestor** folders (or `src/components/`). Never import from a `components/` folder in a sibling or deeper branch — move the component up to the nearest common ancestor's `components/` instead.
 
+The same holds for any code, not only components: branches never import each other, they meet only in shared code (see `sa-imports.md`, checked by ESLint `import-paths`).
+
 ## When to move a component into `components/`
 
 1. It is used in a second place → move it to the `components/` of the nearest common ancestor of both users.

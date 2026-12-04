@@ -3,7 +3,7 @@ description: Simple Architecture — direction of dependencies: code that change
 paths:
   - "src/**/*"
   - "server/**/*"
-  - "shared/**/*"
+  - "types/**/*"
 ---
 
 # Direction of dependencies
@@ -21,7 +21,7 @@ Example: A changes 10 times a month, B 5 times. No dependency → 15 files to to
 ```
 main.tsx → View → Presenter → Tasks → Store
                       └──────────────→ Store (read)
-           Tasks → api.* → callApi (transport)        everyone → lib/, ~shared/
+           Tasks → api.* → callApi (transport)        everyone → lib/, ~types/
 ```
 
 - **Display:** View (`*.tsx`), Presenter (`logic/`).
@@ -36,12 +36,13 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 
 | Layer | May import | Must not import | ESLint config |
 |---|---|---|---|
-| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, `~/entities/*`, `~/api/*`, `react-redux`, React hooks | `deps-view` |
-| Presenter `src/**/logic/**` | tasks, store (`useSelector` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*` | `deps-presenter` |
-| Task `src/**/tasks/**` | `~/api/api`, `~/entities/*`, `lib/`, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
-| Store `src/entities/**` | `@reduxjs/toolkit`, `~shared/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, React, Mantine | `deps-entities` |
-| API `src/api/**` | `./callApi`, `~shared/*` | `~/App/*`, entities, tasks, React | `deps-api` |
-| `src/lib/**`, `shared/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
+| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/storage/*`, `react-redux`, React hooks | `deps-view` |
+| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/storage/*` | `deps-presenter` |
+| Task `src/**/tasks/**` | `~/api/api`, `~/storage/storage`, stores, `lib/`, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
+| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/storage/*`, React, Mantine | `deps-entities` |
+| API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
+| Device storage `src/storage/**` | its own modules | `~/App/*`, entities, tasks, `~/api/*`, React | `deps-storage` |
+| `src/lib/**`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
 
 Backend (`server/src/`): `index → app → routes → tasks → entities / tvmaze / lib`.
 

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 import { api, HttpError } from '~/api/api';
 import { favoritesReceived, selectFavorites } from '~/entities/favorites/favoritesSlice';
 import { selectUserEmail } from '~/entities/session/sessionSlice';

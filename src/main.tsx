@@ -7,9 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { HashRouter } from 'react-router';
 import { App } from './App/App';
-import { store } from './entities/store';
+import { store } from '~/entities/store';
 import './index.css';
-import { restoreSession } from './tasks/restoreSession';
+import { restoreSession } from '~/tasks/restoreSession';
 import { theme } from './theme';
 
 // The user from the previous visit, before the first render (no "Log in" flash).

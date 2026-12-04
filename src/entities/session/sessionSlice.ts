@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { User } from '~shared/api';
-import type { RootState } from '~/entities/store';
+import type { User } from '~types/api';
+import type { RootState } from '../store';
 
 /** The logged-in user — the textbook global entity (header, favorites, stars on every card). */
 interface SessionState {

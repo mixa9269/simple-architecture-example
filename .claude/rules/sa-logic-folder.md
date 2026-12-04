@@ -17,7 +17,7 @@ ProductCard/
     usePresenter.ts         # Presenter: the bridge between the View and the tasks
     useQuantity.ts          # smaller hooks of the presenter
     formatPrice.ts          # pure helpers
-    formatPrice.test.ts     # tests next to the code they cover
+    __tests__/              # tests of this folder: formatPrice.test.ts, usePresenter.test.ts
     tasks/                  # only if the component has tasks (business logic)
       addToCart.ts          # one task = one function
       checkout/             # a task that outgrew 120 lines: a folder, still one exported function
@@ -35,7 +35,7 @@ ProductCard/
 
 - The View imports its presenter as `./logic/usePresenter` (ESLint forbids `./usePresenter`).
 - Files in `logic/` import each other and `logic/tasks/` relatively (`./formatPrice`, `./tasks/addToCart`).
-- `logic/` is a subfolder, so the component's own `types.ts` is "outside" for it: import it via `~/` — `import type { Props } from '~/App/Shop/ProductList/ProductCard/types'`. The `../` ban stays (see `sa-imports.md`).
+- The component's own `types.ts` is one level up: `import type { Props } from '../types'`. Everything in the same branch is relative, shared code via `~/` (see `sa-imports.md`).
 
 ## Reusable tasks
 

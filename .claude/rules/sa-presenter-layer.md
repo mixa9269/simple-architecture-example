@@ -26,7 +26,7 @@ A component **without logic** (static texts, layout, a constant list rendered wi
 
 ```ts
 // ProductCard/logic/usePresenter.ts
-import type { Props } from '~/App/Shop/ProductList/ProductCard/types';
+import type { Props } from '../types';
 
 export function usePresenter(props: Props) {
   const { product } = props;
@@ -90,7 +90,7 @@ return { searchField, productList, categoryChips, pagination };
 {categoryChips && <CategoryChips {...categoryChips} />}
 ```
 
-Reference implementation in this repo: `src/App/ShowsExplorer/logic/` (`useShowsSearch.ts`, `usePresenter.ts`).
+When the children's logic can't stay in the children because it depends on this state (pagination needs the query and the genre to load a page), the state moves to a **local store** of the feature instead: tasks read and write it, every child presenter reads it with `useStore(store, selector)` and calls its own task, and the parent presenter only starts and resets the feature (see `sa-entities.md`, "Local feature stores"). Reference implementation: `src/App/ShowsExplorer/`.
 
 ## State and requests
 
@@ -100,7 +100,7 @@ Keep the data flow simple and predictable:
 - **`useEffect` only for mount/startup and subscriptions/timers**: the first load, restoring from the URL, syncing the URL, a "slow request" timer. Never to react to the URL or to state that a handler could have handled: the URL is an output of the state (see `sa-routing.md`).
 - **No `setState` during render.** Not even guarded by a condition — it is easy to loop and hard to read.
 - **In an effect, `setState` only in async callbacks** (`.then`, a timer callback), never synchronously in its body.
-- **Debounce in the handler**: a timer in `useRef`, cleared on every change and on unmount; when it fires it calls the load.
+- **Debounce in the handler of the component that owns the input** (e.g. the search field's presenter): a timer in `useRef`, cleared on every change and on unmount; when it fires it calls the task.
 - **One cancellation mechanism: `AbortController`** in a `useRef` of the presenter that owns the state. A new load aborts the previous one; pass its `signal` to the task and keep nothing from an aborted load (`if (own.signal.aborted) return`).
 - **Keep the last data on screen while the next load runs**: don't clear `page` when starting a load; a status like `loading` comes from `isFetching`, not from emptying the data.
 - **The first load on mount** starts in `useEffect` without a synchronous `setState`: the initial state (`params`, `isFetching = true`) comes from `useState` initializers (e.g. read from the URL), the effect only starts the task and sets state in its continuation.
