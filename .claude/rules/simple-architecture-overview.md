@@ -31,6 +31,7 @@ main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → c
 | Servers are called through an API object `api.<domain>.<method>()` (`tvmaze.*` on the server): thin typed arrows, only tasks call it | `sa-api-layer.md` |
 | Entities = stores, get/set, no logic: the global Redux Toolkit store for app-wide data (the session, the favorites); a local zustand store when a feature's children can't keep their logic because it depends on shared state; otherwise a screen's data stays in its presenter | `sa-entities.md` |
 | The device storage through `storage.<kind>.<method>()` in `src/storage/`: one module per kind of data, private keys, only tasks use it | `sa-storage.md` |
+| `lib/` = integration modules with anything third-party (browser APIs, SDKs): `lib/<module>/` entered via `index.ts`, framework-agnostic `core/`, `adapters/` fit it to the consumers (hooks allowed, `useSyncExternalStore` for browser-state subscriptions); adapters depend on core | `sa-lib.md` |
 | Backend: thin Express routes, tasks without `express`, `const cache = {}` / `const favorite = {}` entities; data rules on the server, presentation on the client | `sa-backend.md` |
 | Max **120 lines** per file (ESLint `max-lines`), frontend and backend | `sa-file-size-120.md` |
 | Each component has its own folder (View, `types.ts` with `Props`, `*.module.css`, `logic/`); single-use children nest inside the parent; folders mirror the UI | `sa-component-tree.md` |
@@ -53,7 +54,7 @@ ESLint enforcement: `eslint/simple-architecture.js` + `eslint/simple-architectur
 The rules describe patterns; the code itself is the map. Read the folders instead of relying on a list here.
 
 - `src/App/` — the component tree; folders mirror the UI (`sa-component-tree.md`).
-- `src/api/` — the API object over `callApi`; `src/storage/` — the device storage object; `src/entities/` — the global store; `src/lib/` — plumbing that is not a task.
+- `src/api/` — the API object over `callApi`; `src/storage/` — the device storage object; `src/entities/` — the global store; `src/lib/` — integration modules (`core/` + `adapters/`) and small plumbing that is not a task.
 - `server/src/` — routes → tasks → entities, plus one folder per external API (`sa-backend.md`).
 - `types/` — types both sides use: the API contract and `TaskResult` (named for what is inside, not "shared").
 - `eslint/` — the enforced part of these rules.

@@ -35,7 +35,7 @@ A test in `__tests__/` belongs to the folder it covers.
 ## The three cases
 
 1. **Inside the own branch — a relative path**, down (`./`) and up (`../`): `./logic/usePresenter`, `../types`, `../../tasks/openPage`, `../entities/searchStore`.
-2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`).
+2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/viewport`, never `~/lib/viewport/core/…` (see `sa-lib.md`).
 3. **A sibling branch — never.** `Shop` does not import from `LoginPage`. If two branches need the same code, move it up to a shared folder (`App/components/`, `src/tasks/`, `src/lib/`, …) and import it from there with `~/` (see `sa-reusable-components.md`).
 
 Why:

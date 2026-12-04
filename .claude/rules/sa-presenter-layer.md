@@ -97,7 +97,7 @@ When the children's logic can't stay in the children because it depends on this 
 Keep the data flow simple and predictable:
 
 - **Data is loaded through tasks**, from the handler that caused it (`onChange → loadPage(page)`) or once on mount (`useEffect` → task → `setState` in `.then`). Not in an effect reacting to state that a handler could have handled.
-- **`useEffect` only for mount/startup and subscriptions/timers**: the first load, restoring from the URL, syncing the URL, a "slow request" timer. Never to react to the URL or to state that a handler could have handled: the URL is an output of the state (see `sa-routing.md`).
+- **`useEffect` only for mount/startup and subscriptions/timers**: the first load, restoring from the URL, syncing the URL, a "slow request" timer. Never to react to the URL or to state that a handler could have handled: the URL is an output of the state (see `sa-routing.md`). A subscription to browser state (window size, online) is not an effect here: it is a lib adapter hook (`useIsDesktop()`, see `sa-lib.md`).
 - **No `setState` during render.** Not even guarded by a condition — it is easy to loop and hard to read.
 - **In an effect, `setState` only in async callbacks** (`.then`, a timer callback), never synchronously in its body.
 - **Debounce in the handler of the component that owns the input** (e.g. the search field's presenter): a timer in `useRef`, cleared on every change and on unmount; when it fires it calls the task.

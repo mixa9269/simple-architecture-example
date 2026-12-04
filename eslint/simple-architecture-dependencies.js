@@ -41,13 +41,14 @@ const HOOK = '(^|/)use[A-Z][^/]*$';
 const VIEW = '(^|/)([A-Z][A-Za-z0-9]*)/\\2$'; // Folder/Folder = a component's View
 const LOGIC_NOT_TASKS = '(^|/)logic/(?!tasks/)';
 
-const REACT_AND_UI = (why) => [
-  banPath('react', why),
+// Everything React-related except `react` itself (lib adapters may use React hooks).
+const UI_AND_ROUTER = (why) => [
   banPath('react-dom', why),
   banPath('react-redux', why),
   // Navigation depends on the environment: it belongs to presenters (see sa-routing.md).
   banPath('react-router', why),
 ];
+const REACT_AND_UI = (why) => [banPath('react', why), ...UI_AND_ROUTER(why)];
 const MANTINE = (why) => ({ group: ['@mantine/*'], message: `Simple Architecture: ${why} (${DEPS}).` });
 
 const restrictImports = (name, files, { paths = [], patterns = [], ignores = TESTS } = {}) => ({
@@ -60,6 +61,14 @@ const restrictImports = (name, files, { paths = [], patterns = [], ignores = TES
 });
 
 const LOW = 'a lower layer must not depend on the layers above it';
+const LIB_BANS = [
+  MANTINE(LOW),
+  banRegex(APP, LOW),
+  banRegex(ENTITIES, LOW),
+  banRegex(API, LOW),
+  banRegex(TASKS, LOW),
+  banRegex(STORAGE, LOW),
+];
 
 export default [
   // View → only its presenter, child components, Mantine, own types/css.
@@ -134,17 +143,24 @@ export default [
     patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW), banRegex(API, LOW)],
   }),
 
-  // lib/ and types/ → nothing app-specific.
-  restrictImports('lib', ['src/lib/**/*.{js,ts}', 'types/**/*.ts'], {
+  // lib/ and types/ → nothing app-specific (see .claude/rules/sa-lib.md).
+  // Plumbing files, a module's index and types/: no React.
+  restrictImports('lib', ['src/lib/*.{js,ts}', 'src/lib/*/index.{js,ts}', 'types/**/*.ts'], {
     paths: REACT_AND_UI(LOW),
+    patterns: LIB_BANS,
+  }),
+  // A lib module's core: framework-agnostic, and never depends on its adapters.
+  restrictImports('lib-core', ['src/lib/*/core/**/*.{js,ts}'], {
+    paths: REACT_AND_UI(`${LOW}: the core of a lib module knows nothing about React`),
     patterns: [
-      MANTINE(LOW),
-      banRegex(APP, LOW),
-      banRegex(ENTITIES, LOW),
-      banRegex(API, LOW),
-      banRegex(TASKS, LOW),
-      banRegex(STORAGE, LOW),
+      ...LIB_BANS,
+      banRegex('(^|/)adapters/', 'the core of a lib module never depends on its adapters'),
     ],
+  }),
+  // A lib module's adapters: fit the core to the consumers, React hooks allowed.
+  restrictImports('lib-adapters', ['src/lib/*/adapters/**/*.{js,ts}'], {
+    paths: UI_AND_ROUTER(LOW),
+    patterns: LIB_BANS,
   }),
 
   // Server: index → app → routes → tasks → entities / tvmaze / lib.
