@@ -22,8 +22,8 @@ export default defineConfig([
     },
   },
   {
-    // Node code: the backend, the shared API contract, tooling.
-    files: ['server/**/*.ts', 'shared/**/*.ts', 'vite.config.ts'],
+    // Node code: the backend, the types both sides use (API contract), tooling.
+    files: ['server/**/*.ts', 'types/**/*.ts', 'vite.config.ts'],
     languageOptions: { globals: globals.node },
   },
   ...simpleArchitecture,

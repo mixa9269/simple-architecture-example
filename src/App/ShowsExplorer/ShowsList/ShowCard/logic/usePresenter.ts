@@ -1,4 +1,4 @@
-import type { Props } from '~/App/ShowsExplorer/ShowsList/ShowCard/types';
+import type { Props } from '../types';
 
 function formatMeta(year: string | null, rating: number | null): string {
   const parts = [year, rating !== null ? `★ ${rating.toFixed(1)}` : null];

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 import { stripHtml } from './stripHtml';
 import type { TvmazeShow } from './types';
 

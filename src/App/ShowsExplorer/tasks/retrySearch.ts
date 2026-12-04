@@ -1,11 +1,8 @@
-import type { ShowsPage } from '~shared/api';
-import { store } from '~/entities/store';
-import { success, type TaskResult } from '~/lib/taskResult';
-import { loadSearch } from './loadSearch';
+import { searchStore } from '../entities/searchStore';
+import { searchShows } from './searchShows';
 
-/** Repeats the failed request: a new request object with the same values. */
-export const retrySearch = async (): Promise<TaskResult<ShowsPage | null>> => {
-  const { request } = store.getState().search;
-  if (!request) return success(null);
-  return loadSearch({ ...request });
+/** The same search again (after an error). */
+export const retrySearch = () => {
+  const { params } = searchStore.getState();
+  return params ? searchShows({ ...params }) : undefined;
 };

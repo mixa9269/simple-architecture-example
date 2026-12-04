@@ -1,15 +1,16 @@
-import { useSelector } from 'react-redux';
-import { retrySearch } from '~/App/ShowsExplorer/tasks/retrySearch';
-import type { ResultsStatusVariant } from '~/App/ShowsExplorer/ResultsStatus/types';
+import { useStore } from 'zustand';
 import {
-  selectIsWaitingForServer,
-  selectSearchError,
-  selectSearchQuery,
-  selectSearchRequest,
-  selectSearchStatus,
-  selectShownAnswer,
-} from '~/entities/search/searchSelectors';
-import type { SearchStatus } from '~/entities/search/types';
+  selectAppliedGenre,
+  selectError,
+  selectFilteredCount,
+  selectShownQuery,
+  selectStatus,
+  selectTotalCount,
+  selectWaitingFor,
+} from '../../entities/searchSelectors';
+import { searchStore, type SearchStatus } from '../../entities/searchStore';
+import type { ResultsStatusVariant } from '../types';
+import { retrySearch } from '../../tasks/retrySearch';
 import { formatSummary } from './formatSummary';
 import { useIsSlow } from './useIsSlow';
 
@@ -27,22 +28,20 @@ function getVariant(
 }
 
 export function usePresenter() {
-  const status = useSelector(selectSearchStatus);
-  const shown = useSelector(selectShownAnswer);
-  const error = useSelector(selectSearchError);
-  const typed = useSelector(selectSearchQuery).trim();
-  const request = useSelector(selectSearchRequest);
-  const isSlow = useIsSlow(request, useSelector(selectIsWaitingForServer));
-  const result = shown?.result ?? null;
-  const totalCount = result?.total ?? 0;
-  // The query and genre of the shown results, not of the ones being typed or loaded.
-  const query = shown?.request.query ?? typed;
+  const status = useStore(searchStore, selectStatus);
+  const query = useStore(searchStore, selectShownQuery);
+  const genre = useStore(searchStore, selectAppliedGenre);
+  const error = useStore(searchStore, selectError);
+  const totalCount = useStore(searchStore, selectTotalCount);
+  const filteredCount = useStore(searchStore, selectFilteredCount);
+  const waitingFor = useStore(searchStore, selectWaitingFor);
+  const isSlow = useIsSlow(waitingFor, waitingFor !== null);
 
   return {
     variant: getVariant(status, totalCount, isSlow),
     errorMessage: error ?? 'Something went wrong',
     emptyMessage: `Nothing found for “${query}”. Try another title.`,
-    summary: formatSummary(totalCount, result?.filteredTotal ?? 0, result?.genre ?? null),
+    summary: formatSummary(totalCount, filteredCount, genre),
     onRetry: retrySearch,
   };
 }

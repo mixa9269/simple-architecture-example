@@ -1,12 +1,12 @@
 import { GenreChips } from './GenreChips/GenreChips';
 import { usePresenter } from './logic/usePresenter';
-import { ResultsPagination } from './ResultsPagination/ResultsPagination';
 import { ResultsStatus } from './ResultsStatus/ResultsStatus';
 import { SearchInput } from './SearchInput/SearchInput';
 import { ShowsList } from './ShowsList/ShowsList';
+import { ShowsPagination } from './ShowsPagination/ShowsPagination';
 import styles from './styles.module.css';
 
-/** Layout of the search; every part reads the search store and calls its tasks itself. */
+/** Layout only: every child reads the search store itself and calls its own tasks. */
 export function ShowsExplorer() {
   usePresenter();
 
@@ -16,7 +16,7 @@ export function ShowsExplorer() {
       <ResultsStatus />
       <GenreChips />
       <ShowsList />
-      <ResultsPagination />
+      <ShowsPagination />
     </section>
   );
 }

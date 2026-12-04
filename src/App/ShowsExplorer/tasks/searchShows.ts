@@ -1,14 +1,28 @@
-import type { ShowsPage } from '~shared/api';
-import { store } from '~/entities/store';
-import { success, type TaskResult } from '~/lib/taskResult';
-import { loadSearch } from './loadSearch';
+import type { ShowsPage } from '~types/api';
+import { api } from '~/api/api';
+import { searchStore, type SearchParams } from '../entities/searchStore';
+import { failure, success, type TaskResult } from '~/lib/taskResult';
+import { replaceRequest } from './searchRequest';
 
 /**
- * Searches shows for the typed query (called after the debounce).
- * The same query typed back keeps the current request, with its genre and page: nothing is sent.
+ * Loads one page for the search parameters into the search store; the server finds,
+ * filters by genre and paginates. The last page stays on screen while the next one loads.
+ * An aborted load (a newer search started) changes nothing.
  */
-export const searchShows = async (query: string): Promise<TaskResult<ShowsPage | null>> => {
-  const { request } = store.getState().search;
-  if (request?.query === query) return success(null);
-  return loadSearch({ query, genre: null, page: 1 });
+export const searchShows = async (params: SearchParams): Promise<TaskResult<ShowsPage | null>> => {
+  const { signal } = replaceRequest();
+  searchStore.setState({ params, isFetching: true });
+
+  try {
+    const page = await api.shows.search(params, signal);
+    if (signal.aborted) return success(null);
+    searchStore.setState({ page, error: null, isFetching: false });
+    return success(page);
+  } catch (error) {
+    const result = failure(error, signal);
+    if (!signal.aborted && !result.ok) {
+      searchStore.setState({ page: null, error: result.error, isFetching: false });
+    }
+    return result;
+  }
 };

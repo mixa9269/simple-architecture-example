@@ -1,4 +1,4 @@
-import type { SearchStatus } from '~/entities/search/types';
+import type { SearchStatus } from '../entities/searchStore';
 
 /** Search state kept in the URL: ?q=…&genre=…&page=… */
 export interface SearchUrlState {

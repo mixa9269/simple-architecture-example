@@ -8,6 +8,17 @@ paths:
 
 Every React component is the **View** layer. It contains JSX and, if the component has logic, a call to its own `usePresenter(props)` hook from `./logic/usePresenter` (see `sa-logic-folder.md`). No other JS logic — no `useState`/`useEffect`/other hooks, no computations, no handlers with bodies, no data fetching.
 
+## The View ↔ Presenter contract
+
+The View and its presenter are bound by a **contract** (dependency inversion, see `sa-dependencies.md`): the View says what it needs to render — `value`, `options`, `onChange`, `disabled`, `isHidden` — and the presenter delivers exactly that, already formatted. The View does not know *when* something is disabled or *what* happens on change; it is **markup only**: layout and which component to show. Changes in the store or in tasks stop at the presenter and don't reach the View.
+
+```tsx
+export function ResourceTypeSelect(props: Props) {
+  const { value, options, disabled, onChange } = usePresenter(props);
+  return <Select value={value} data={options} disabled={disabled} onChange={onChange} />;
+}
+```
+
 ## Components without logic
 
 Static texts, layout and constant lists are UI, not logic: write them directly in JSX, with no `logic/` folder. A module-level constant rendered with `map` is fine.
@@ -16,8 +27,8 @@ Static texts, layout and constant lists are UI, not logic: write them directly i
 export function App() {
   return (
     <Container size="md" className={styles.app}>
-      <Title order={1}>TV Shows Explorer</Title>
-      <ShowsExplorer />
+      <Title order={1}>Shop</Title>
+      <Shop />
     </Container>
   );
 }
@@ -39,25 +50,25 @@ ESLint: destructured component params and `usePresenter(anythingButProps)` are e
 - child components (nested folders, or `components/` above in the tree via `~/`)
 - UI-library components (Mantine)
 
-Never in a View: tasks, the store (`useSelector`, `store`), `api.*`, `notifications`. They are reached through the presenter.
+Never in a View: tasks, the store (`useSelector`, `store`, `~/entities/*`), `api.*`, `react-redux`, `notifications`. They are reached through the presenter. ESLint `deps-view` (imports) and `simple-architecture/view-layer` (hook calls).
 
 ## Good
 
 ```tsx
-import { ShowCard } from './ShowCard/ShowCard';
+import { ProductCard } from './ProductCard/ProductCard';
 import { usePresenter } from './logic/usePresenter';
 import styles from './styles.module.css';
 import type { Props } from './types';
 
-export function ShowsList(props: Props) {
-  const { shows, isEmpty } = usePresenter(props);
+export function ProductList(props: Props) {
+  const { products, isEmpty } = usePresenter(props);
 
   if (isEmpty) return <p className={styles.empty}>Nothing found</p>;
 
   return (
     <ul className={styles.list}>
-      {shows.map((show) => (
-        <ShowCard key={show.id} show={show} />
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} />
       ))}
     </ul>
   );
@@ -71,25 +82,25 @@ Simple expressions needed to render (`map`, ternaries, passing a handler `onClic
 ```tsx
 import { useEffect, useState } from 'react';
 
-export function ShowsList({ query }: { query: string }) { // destructured, inline props type
-  const [shows, setShows] = useState<Show[]>([]);   // state in View
-  useEffect(() => {                                  // side effect in View
-    fetch(`https://api.tvmaze.com/search/shows?q=${query}`)
+export function ProductList({ query }: { query: string }) { // destructured, inline props type
+  const [products, setProducts] = useState<Product[]>([]); // state in View
+  useEffect(() => {                                         // side effect in View
+    fetch(`https://example.com/api/products?q=${query}`)
       .then((r) => r.json())
-      .then(setShows);
+      .then(setProducts);
   }, [query]);
 
   return (
     <ul>
-      {shows.map((s) => (
+      {products.map((p) => (
         <li
-          key={s.show.id}
-          onClick={() => {                           // logic in JSX handler
-            const genre = s.show.genres[0];
-            console.log(genre);
+          key={p.id}
+          onClick={() => {                                  // logic in JSX handler
+            const category = p.categories[0];
+            console.log(category);
           }}
         >
-          {s.show.name}
+          {p.title}
         </li>
       ))}
     </ul>

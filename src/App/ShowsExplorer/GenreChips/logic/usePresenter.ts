@@ -1,22 +1,26 @@
-import { useSelector } from 'react-redux';
-import { selectGenre } from '~/App/ShowsExplorer/tasks/selectGenre';
-import { selectSelection, selectShownResult } from '~/entities/search/searchSelectors';
+import { useStore } from 'zustand';
+import {
+  selectGenres,
+  selectHasResults,
+  selectSelectedGenre,
+} from '../../entities/searchSelectors';
+import { searchStore } from '../../entities/searchStore';
+import { filterByGenre } from '../../tasks/filterByGenre';
 
 const ALL_GENRES = '__all__';
-const NO_GENRES: string[] = [];
 
 export function usePresenter() {
-  const result = useSelector(selectShownResult);
-  const { genre } = useSelector(selectSelection);
-  const genres = result?.genres ?? NO_GENRES;
+  const genres = useStore(searchStore, selectGenres);
+  const hasResults = useStore(searchStore, selectHasResults);
+  const selectedGenre = useStore(searchStore, selectSelectedGenre);
 
   return {
-    isHidden: !result?.total || genres.length === 0,
+    isHidden: !hasResults || genres.length === 0,
     items: [
       { value: ALL_GENRES, label: 'All' },
-      ...genres.map((item) => ({ value: item, label: item })),
+      ...genres.map((genre) => ({ value: genre, label: genre })),
     ],
-    value: genre ?? ALL_GENRES,
-    onChange: (value: string) => selectGenre(value === ALL_GENRES ? null : value),
+    value: selectedGenre ?? ALL_GENRES,
+    onChange: (value: string) => filterByGenre(value === ALL_GENRES ? null : value),
   };
 }

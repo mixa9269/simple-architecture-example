@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 export const collectGenres = (shows: Show[]): string[] => {
   const unique = new Set(shows.flatMap((show) => show.genres));

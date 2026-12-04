@@ -1,4 +1,4 @@
-import type { ShowsPage, ShowsQuery } from '~shared/api';
+import type { ShowsPage, ShowsQuery } from '~types/api';
 import { callApi } from './callApi';
 
 /** /api/shows — the search. */

@@ -1,4 +1,4 @@
-import type { Show } from '~shared/api';
+import type { Show } from '~types/api';
 
 /** The toast shown after a show was added to favorites or removed from there. */
 export function getToggleToast(show: Show, isFavorite: boolean) {
