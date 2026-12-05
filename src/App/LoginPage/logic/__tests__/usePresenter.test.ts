@@ -4,7 +4,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectUserEmail } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
-import { storage } from '~/storage/storage';
+import { storage } from '~/lib/storage';
 import { errorResponse, okResponse } from '~/testUtils/fixtures';
 import { renderHookInRouter, setSession } from '~/testUtils/storeTestUtils';
 import { usePresenter } from '../usePresenter';

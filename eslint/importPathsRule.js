@@ -4,7 +4,7 @@
 import path from 'node:path';
 
 const posix = path.posix;
-const SHARED_SRC_DIRS = ['api', 'storage', 'tasks', 'entities', 'lib', 'testUtils'];
+const SHARED_SRC_DIRS = ['api', 'tasks', 'entities', 'lib', 'testUtils'];
 
 const within = (target, root) => target === root || target.startsWith(`${root}/`);
 

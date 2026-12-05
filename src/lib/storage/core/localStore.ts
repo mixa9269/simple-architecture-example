@@ -1,5 +1,5 @@
 // Small wrapper over localStorage: private mode or disabled storage must not break the app.
-// Only the storage modules next to it use it; they keep their keys private.
+// The core of lib/storage: only its adapters use it, and they keep their keys private.
 
 export const readStored = (key: string): string | null => {
   try {

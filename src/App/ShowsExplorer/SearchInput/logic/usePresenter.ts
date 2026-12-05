@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent } from 'react';
 import { useStore } from 'zustand';
+import { useDebounce } from '~/lib/timers';
 import {
   selectIsLoading,
   selectQuery,
@@ -15,15 +16,13 @@ export function usePresenter() {
   const value = useStore(searchStore, selectQuery);
   const isLoading = useStore(searchStore, selectIsLoading);
   const inputRef = useRef<HTMLInputElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const search = useDebounce(submitQuery, SEARCH_DEBOUNCE_MS);
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const text = event.currentTarget.value;
-    clearTimeout(timer.current);
+    search.cancel();
     typeQuery(text);
-    if (text.trim()) timer.current = setTimeout(submitQuery, SEARCH_DEBOUNCE_MS);
+    if (text.trim()) search.run();
   };
 
   return {
@@ -34,7 +33,7 @@ export function usePresenter() {
     onChange,
     // The clear button disappears on click, so give the focus back to the field.
     onClear: () => {
-      clearTimeout(timer.current);
+      search.cancel();
       typeQuery('');
       inputRef.current?.focus();
     },

@@ -1,7 +1,7 @@
 ---
-description: Simple Architecture — the device storage (localStorage) is reached through a storage object `storage.<kind>.<method>()` in src/storage/, one module per kind of data with a private key; only tasks use it
+description: Simple Architecture — the device storage (localStorage) is the lib module src/lib/storage/, reached as storage.<kind>.<method>(): core/localStore wraps localStorage, one adapter per kind of data with a private key; only tasks use it
 paths:
-  - "src/storage/**"
+  - "src/lib/storage/**"
   - "src/**/tasks/**"
 ---
 
@@ -9,22 +9,24 @@ paths:
 
 What the app keeps on the device (the logged-in email, settings, drafts) is reached the same way as the server: through an object of our own. A task reads like the use case — `storage.session.read()` — and doesn't know about `localStorage`, keys or JSON.
 
+It is a lib module (see `sa-lib.md`):
+
 ```
-src/storage/
-  localStore.ts   # try/catch over localStorage: private mode or a full disk must not break the app
-  session.ts      # const KEY = '…' (private) + export const session = { read, save, forget }
-  storage.ts      # export const storage = { session, … }
+src/lib/storage/
+  core/localStore.ts    # try/catch over localStorage: private mode or a full disk must not break the app
+  adapters/session.ts   # const KEY = '…' (private) + export const session = { read, save, forget }
+  index.ts              # export const storage = { session, … }
 ```
 
-- **One module per kind of data**, assembled in one object. Modern apps keep a lot on the device; a single file of keys doesn't scale.
-- **The key is private**: it never leaves its module. Callers say *what* they keep, not *where*.
-- **Methods are thin arrows** over `localStore`; values are serialized inside the module (strings, or JSON for objects).
-- **Only tasks use it** (`restoreSession`, `logIn`, `logOut`), like the API object. Views and presenters never touch it (ESLint `deps-view`, `deps-presenter`); the storage imports nothing app-specific (`deps-storage`).
+- **One adapter per kind of data**, assembled in one object. Modern apps keep a lot on the device; a single file of keys doesn't scale.
+- **The key is private**: it never leaves its adapter. Callers say *what* they keep, not *where*.
+- **Methods are thin arrows** over `localStore`; values are serialized inside the adapter (strings, or JSON for objects).
+- **Only tasks use it** (`restoreSession`, `logIn`, `logOut`), like the API object: `import { storage } from '~/lib/storage'`. Views, presenters and the store never touch it (ESLint `deps-view`, `deps-presenter`, `deps-entities`).
 
 ## Bad
 
 ```ts
 localStorage.setItem('app.userEmail', email);        // in a task: use storage.session.save(email)
-export const EMAIL_KEY = 'app.userEmail';            // the key leaks out of its module
+export const EMAIL_KEY = 'app.userEmail';            // the key leaks out of its adapter
 const email = storage.session.read();                // in a presenter: call a task (restoreSession)
 ```

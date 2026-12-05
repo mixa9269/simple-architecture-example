@@ -25,6 +25,12 @@ export const unauthorized = (message: string): ServerTaskResult<never> => ({
   error: { kind: 'unauthorized', message },
 });
 
+/** The caller asked for something that does not exist. Not logged, it is not our failure. */
+export const notFound = (message: string): ServerTaskResult<never> => ({
+  ok: false,
+  error: { kind: 'not-found', message },
+});
+
 /** A task failed: `return failure(error)` in its `catch`. Logs the error and names its kind. */
 export const failure = (error: unknown): ServerTaskResult<never> => {
   console.error(error);

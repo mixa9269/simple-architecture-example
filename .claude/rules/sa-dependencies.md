@@ -36,12 +36,11 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 
 | Layer | May import | Must not import | ESLint config |
 |---|---|---|---|
-| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/storage/*`, `react-redux`, React hooks | `deps-view` |
-| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/storage/*` | `deps-presenter` |
-| Task `src/**/tasks/**` | `~/api/api`, `~/storage/storage`, stores, `lib/`, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
-| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/storage/*`, React, Mantine | `deps-entities` |
+| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/lib/storage`, `react-redux`, React hooks | `deps-view` |
+| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
+| Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
+| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, Mantine | `deps-entities` |
 | API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
-| Device storage `src/storage/**` | its own modules | `~/App/*`, entities, tasks, `~/api/*`, React | `deps-storage` |
 | `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
 | lib module core `src/lib/*/core/**` | its own core files | the same + its `adapters/` | `deps-lib-core` |
 | lib module adapters `src/lib/*/adapters/**` | its core, React hooks | `~/App/*`, entities, `~/api/*`, tasks, Mantine, `react-router` | `deps-lib-adapters` |

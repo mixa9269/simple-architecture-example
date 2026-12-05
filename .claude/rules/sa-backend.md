@@ -48,6 +48,17 @@ types/
 - **"Is this user logged in?"** is a business rule, so it is a task: an inner helper `requireUser(email)` returns `unauthorized(…)` for a missing or unknown email; routes map the kind `unauthorized` to **401**.
 - **User data is keyed by the user** in the entity (`favorite[email][showId]`), and every task works on `requireUser`'s email only. Logging out is the client forgetting the email; the data stays for the next login.
 
+## Live updates (SSE)
+
+When a change must reach every open client at once (feature flags), the server pushes it over **Server-Sent Events**, with the same layers:
+
+- **Entity** — the subscribers, as plain callbacks without express types: `const subscriber = new Set<(flags) => void>()` (`entities/flagSubscribers.ts`).
+- **Tasks** — `setFeatureFlag` changes the entity and calls every subscriber; `subscribeToFeatureFlags(listener)` sends the current state at once and returns the unsubscribe.
+- **Route** — HTTP only: `openEventStream(res, onClose)` (`routes/openEventStream.ts`) writes the `text/event-stream` headers, a heartbeat comment every 25 s (proxies close idle streams) and returns `send(event, data)`; the route subscribes with `send` and unsubscribes on `res` `close`.
+- A change that people make from the browser's address bar is a **GET** with a query: `GET /api/feature-flags/:name/set?value=on`. Only known names can be set (`not-found` otherwise).
+
+The client side is the lib module `src/lib/featureFlags/` (see `sa-lib.md`).
+
 ## Dependency direction
 
 `index.ts → app.ts → routes/ → tasks/ → entities/ · tvmaze/ · lib/` — never backwards (see `sa-dependencies.md`):

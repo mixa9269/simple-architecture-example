@@ -35,7 +35,7 @@ const banPath = (name, why) => ({ name, message: `Simple Architecture: ${why} ($
 const APP = '^~/App/';
 const API = '^~/api/';
 const ENTITIES = '(^~/|/)entities/'; // the global store and local feature stores (Feature/entities/)
-const STORAGE = '^~/storage/';
+const STORAGE = '^~/lib/storage'; // the device storage: a lib module only tasks use
 const TASKS = '(^|/)tasks/';
 const HOOK = '(^|/)use[A-Z][^/]*$';
 const VIEW = '(^|/)([A-Z][A-Za-z0-9]*)/\\2$'; // Folder/Folder = a component's View
@@ -135,12 +135,6 @@ export default [
   restrictImports('api', ['src/api/**/*.{js,ts}'], {
     paths: REACT_AND_UI(LOW),
     patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW)],
-  }),
-
-  // Device storage → its own modules only (keys stay private), like the API object.
-  restrictImports('storage', ['src/storage/**/*.{js,ts}'], {
-    paths: REACT_AND_UI(LOW),
-    patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW), banRegex(API, LOW)],
   }),
 
   // lib/ and types/ → nothing app-specific (see .claude/rules/sa-lib.md).

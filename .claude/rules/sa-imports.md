@@ -24,18 +24,18 @@ The code is a tree; a **branch** is one unit of it:
 |---|---|
 | `src/App/<Feature>/…` | `src/App/<Feature>` — a page or a feature (`Shop`, `LoginPage`, `AccountBar`) |
 | `src/App/components/<C>/…` | `src/App/components/<C>` — each shared component is its own branch |
-| `src/<dir>/…` | `src/<dir>` — the app-wide layers `api`, `storage`, `tasks`, `entities`, `lib`, `testUtils` |
+| `src/<dir>/…` | `src/<dir>` — the app-wide layers `api`, `tasks`, `entities`, `lib`, `testUtils` |
 | `server/src/<dir>/…` | `server/src/<dir>` — the server layers `routes`, `tasks`, `entities`, `tvmaze`, `lib` |
 | a root file (`src/main.tsx`, `src/App/App.tsx`, `server/src/app.ts`) | its own folder: it composes the branches below it |
 
 A test in `__tests__/` belongs to the folder it covers.
 
-**Shared code** is what other branches may use: the app-wide layers (`src/api`, `src/storage`, `src/tasks`, `src/entities`, `src/lib`, `src/testUtils`), the shared components (`src/App/components/*`), every server layer, and `~types/`.
+**Shared code** is what other branches may use: the app-wide layers (`src/api`, `src/tasks`, `src/entities`, `src/lib`, `src/testUtils`), the shared components (`src/App/components/*`), every server layer, and `~types/`.
 
 ## The three cases
 
 1. **Inside the own branch — a relative path**, down (`./`) and up (`../`): `./logic/usePresenter`, `../types`, `../../tasks/openPage`, `../entities/searchStore`.
-2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/viewport`, never `~/lib/viewport/core/…` (see `sa-lib.md`).
+2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/featureFlags`, never `~/lib/featureFlags/core/…` (see `sa-lib.md`).
 3. **A sibling branch — never.** `Shop` does not import from `LoginPage`. If two branches need the same code, move it up to a shared folder (`App/components/`, `src/tasks/`, `src/lib/`, …) and import it from there with `~/` (see `sa-reusable-components.md`).
 
 Why:

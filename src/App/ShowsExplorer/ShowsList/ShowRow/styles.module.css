@@ -1,0 +1,54 @@
+.row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  background-color: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+  box-shadow: var(--app-card-shadow);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.row:hover {
+  border-color: var(--mantine-primary-color-light-color);
+  box-shadow: var(--app-card-shadow-hover);
+}
+
+.poster {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--app-poster-placeholder);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.noImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--mantine-spacing-xs);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.body {
+  padding: var(--mantine-spacing-md);
+}
+
+@media (max-width: 48em) {
+  .row {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  .body {
+    padding: var(--mantine-spacing-sm);
+  }
+}

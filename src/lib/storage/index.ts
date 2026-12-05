@@ -1,4 +1,4 @@
-import { session } from './session';
+import { session } from './adapters/session';
 
 /**
  * The device storage, one module per kind of data (like `api.*` for the server).

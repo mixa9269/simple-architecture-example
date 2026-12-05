@@ -10,10 +10,13 @@ import { App } from './App/App';
 import { store } from '~/entities/store';
 import './index.css';
 import { restoreSession } from '~/tasks/restoreSession';
+import { startFeatureFlags } from '~/tasks/startFeatureFlags';
 import { theme } from './theme';
 
 // The user from the previous visit, before the first render (no "Log in" flash).
 restoreSession();
+// Live feature flags from the server: the UI switches without a reload.
+startFeatureFlags();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
