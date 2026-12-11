@@ -2,7 +2,7 @@ import { favoritesReceived } from '~/entities/favorites/favoritesSlice';
 import { sessionEnded } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
 import { success, type TaskResult } from '~/lib/taskResult';
-import { storage } from '~/storage/storage';
+import { storage } from '~/lib/storage';
 
 /**
  * Logs the user out on this device: forgets the email and drops their favorites from the store.

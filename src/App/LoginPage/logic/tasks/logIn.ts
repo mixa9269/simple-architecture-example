@@ -3,7 +3,7 @@ import { api } from '~/api/api';
 import { sessionStarted } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
 import { failure, success, type TaskResult } from '~/lib/taskResult';
-import { storage } from '~/storage/storage';
+import { storage } from '~/lib/storage';
 
 /**
  * Logs the user in with just an email; the server checks it and returns it normalized.

@@ -1,7 +1,7 @@
 import { sessionStarted } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
 import { success, type TaskResult } from '~/lib/taskResult';
-import { storage } from '~/storage/storage';
+import { storage } from '~/lib/storage';
 
 /**
  * Logs the user back in after a reload (called once from main.tsx, before the first render),

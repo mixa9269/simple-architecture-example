@@ -36,13 +36,14 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 
 | Layer | May import | Must not import | ESLint config |
 |---|---|---|---|
-| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/storage/*`, `react-redux`, React hooks | `deps-view` |
-| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/storage/*` | `deps-presenter` |
-| Task `src/**/tasks/**` | `~/api/api`, `~/storage/storage`, stores, `lib/`, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
-| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/storage/*`, React, Mantine | `deps-entities` |
+| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/lib/storage`, `react-redux`, React hooks | `deps-view` |
+| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
+| Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
+| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, Mantine | `deps-entities` |
 | API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
-| Device storage `src/storage/**` | its own modules | `~/App/*`, entities, tasks, `~/api/*`, React | `deps-storage` |
-| `src/lib/**`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
+| `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
+| lib module core `src/lib/*/core/**` | its own core files | the same + its `adapters/` | `deps-lib-core` |
+| lib module adapters `src/lib/*/adapters/**` | its core, React hooks | `~/App/*`, entities, `~/api/*`, tasks, Mantine, `react-router` | `deps-lib-adapters` |
 
 Backend (`server/src/`): `index → app → routes → tasks → entities / tvmaze / lib`.
 
@@ -67,7 +68,7 @@ The arrows above are imports, but the layers are kept loose by **contracts** —
 
   Design it from the caller's side first: "what do I want from this task?" — `const { products, categories } = await loadProducts({ query })`. While the contract holds, either side changes alone: loading over sockets touches only the task; loading on click instead of on mount touches only the presenter.
 - **View ↔ Presenter.** The View says what it needs to render — `value`, `options`, `onChange`, `disabled` — and the presenter delivers exactly that. The View is markup only; store changes stop at the presenter.
-- **A library behind a module.** The app depends on a small interface of our own, and one module depends on the library: `api.products.search()` over `callApi`, `tvmaze.shows.get()` over `requestTvmaze`, result builders in `lib/taskResult`. Replacing the transport or the library touches that module only.
+- **A library behind a module.** The app depends on a small interface of our own, and one module depends on the library: `api.shows.search()` over `callApi`. Replacing the transport or the library touches that module only. How: `sa-api-layer.md` (servers), `sa-lib.md` (browser APIs, SDKs).
 
 **Objects in contracts.** Pass and return objects where a contract may grow: `sessionStarted(user)`, `signIn({ user })`, `loadProducts({ query })`, `return success({ show, isFavorite })`. A new field then extends the contract without breaking any caller, and the call site names what it passes. A single primitive is fine when it will stay one (`removeFromCart(id)`).
 
@@ -82,4 +83,4 @@ Who is logged in is global data (the store). Lower layers that need it — the A
 1. Which side will change more often? That side imports the other.
 2. A lower layer "needs" something from a higher one (a task needs a presenter's value, the store needs a task's result)? Pass it as a parameter or return it — don't import upwards.
 3. Two modules import each other? Move the shared part down into a third module both can import (a type, a pure function in `lib/`).
-4. Wrapping a library? Give the app a small interface and keep the library behind it.
+4. Wrapping a library or a browser API? Give the app a small interface and keep the library behind it: a module in `lib/` (`sa-lib.md`).

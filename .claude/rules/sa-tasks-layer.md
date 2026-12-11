@@ -170,4 +170,4 @@ Same idea as `components/` (see `sa-reusable-components.md`):
 - Reused across the app → global `src/tasks/`.
 - Backend tasks → `server/src/tasks/` (see `sa-backend.md`).
 
-A `tasks/` folder holds **only tasks**, the helpers they are split into (`tasks/checkout/buildOrder.ts`) and their tests (in `__tests__/`). Plumbing that is not a use case (result builders, small utilities shared by many layers) goes to `lib/`: `src/lib/`, `server/src/lib/`.
+A `tasks/` folder holds **only tasks**, the helpers they are split into (`tasks/checkout/buildOrder.ts`) and their tests (in `__tests__/`). Plumbing that is not a use case (result builders, small utilities shared by many layers) goes to `lib/`: `src/lib/`, `server/src/lib/`. An integration with a third-party or browser API is a lib module too (`src/lib/<module>/`, see `sa-lib.md`); a task calls its function adapters.

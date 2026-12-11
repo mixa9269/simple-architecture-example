@@ -7,10 +7,10 @@ import {
   selectIsStarted,
   selectStatus,
   selectTypedQuery,
-} from '../entities/searchSelectors';
-import { searchStore } from '../entities/searchStore';
-import { resetSearch } from '../tasks/resetSearch';
-import { startSearch } from '../tasks/startSearch';
+} from '../../entities/searchSelectors';
+import { searchStore } from '../../entities/searchStore';
+import { resetSearch } from '../../tasks/resetSearch';
+import { startSearch } from '../../tasks/startSearch';
 import { getUrlState, readSearchUrl } from './searchUrl';
 import { useSearchUrl } from './useSearchUrl';
 

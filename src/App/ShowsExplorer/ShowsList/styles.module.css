@@ -9,3 +9,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The row design (feature flag `showCardRows`): one column of wide rows. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+}

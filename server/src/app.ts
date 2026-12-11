@@ -1,7 +1,9 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { authRoutes } from '~/routes/authRoutes';
+import { eventsRoutes } from '~/routes/eventsRoutes';
 import { favoritesRoutes } from '~/routes/favoritesRoutes';
+import { featureFlagsRoutes } from '~/routes/featureFlagsRoutes';
 import { showsRoutes } from '~/routes/showsRoutes';
 
 /** Allowed origins, comma-separated (e.g. the GitHub Pages site); any origin when not set. */
@@ -22,6 +24,8 @@ export function createApp() {
   app.use('/api/login', authRoutes);
   app.use('/api/shows', showsRoutes);
   app.use('/api/favorites', favoritesRoutes);
+  app.use('/api/feature-flags', featureFlagsRoutes);
+  app.use('/api/events', eventsRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

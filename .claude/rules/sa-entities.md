@@ -93,7 +93,7 @@ src/entities/
 
 The logged-in user is the textbook global entity (`entities/session/`: `user: User | null`, `sessionStarted(user)`, `sessionEnded`, `selectUserEmail`, `selectIsLoggedIn`). The payload is an object, so a new field (a name, an avatar) doesn't break the callers.
 
-- **Surviving a reload**: the email is saved through `storage.session` (see `sa-storage.md`) by the login task, and a global task `restoreSession()` is called once from `main.tsx` **before the first render** — so the UI never flashes "Log in" for a logged-in user.
+- **Surviving a reload**: the email is saved through `storage.session` from `~/lib/storage` (see `sa-storage.md`) by the login task, and a global task `restoreSession()` is called once from `main.tsx` **before the first render** — so the UI never flashes "Log in" for a logged-in user.
 - **Logout** is a task too (`src/tasks/logOut.ts`): forget the saved email, `sessionEnded()`, and clear the user's data in the store (`favoritesReceived([])`). Data that belongs to the user lives on the server and comes back with the next login.
 - The store never decides *who* may do what — that is the server's rule; the client only mirrors who is logged in.
 

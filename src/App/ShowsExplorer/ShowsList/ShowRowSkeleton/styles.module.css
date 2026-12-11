@@ -1,0 +1,21 @@
+.row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  background-color: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+}
+
+.poster {
+  aspect-ratio: 2 / 3;
+  height: auto;
+}
+
+.body {
+  padding: var(--mantine-spacing-md);
+}
+
+@media (max-width: 48em) {
+  .row {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+}

@@ -1,9 +1,10 @@
 // Simple Architecture — import paths by tree branch (see .claude/rules/sa-imports.md):
-// inside the own branch a relative path; shared code via '~/'; never a sibling branch.
+// inside the own branch a relative path; shared code via '~/'; never a sibling branch;
+// a lib module (src/lib/<m>/) only through its index.
 import path from 'node:path';
 
 const posix = path.posix;
-const SHARED_SRC_DIRS = ['api', 'storage', 'tasks', 'entities', 'lib', 'testUtils'];
+const SHARED_SRC_DIRS = ['api', 'tasks', 'entities', 'lib', 'testUtils'];
 
 const within = (target, root) => target === root || target.startsWith(`${root}/`);
 
@@ -27,6 +28,13 @@ export function sharedRootOf(target) {
   return SHARED_SRC_DIRS.includes(parts[1]) ? parts.slice(0, 2).join('/') : null;
 }
 
+/** The lib module (`src/lib/<m>`) a target lies deep inside, or null: such modules are entered via their index. */
+export function libModuleOf(target) {
+  const parts = target.split('/');
+  if (parts[0] !== 'src' || parts[1] !== 'lib' || parts.length < 4) return null;
+  return parts.length === 4 && parts[3] === 'index' ? null : parts.slice(0, 3).join('/');
+}
+
 const relativeSpec = (fromFile, target) => {
   const spec = posix.relative(posix.dirname(fromFile), target);
   return spec.startsWith('../') ? spec : `./${spec}`;
@@ -37,6 +45,7 @@ const MESSAGES = {
   useAlias: "'{{spec}}' is shared code: import it via '~/…'.",
   sibling:
     "'{{spec}}' belongs to a sibling branch: move it up to a shared folder (`components/`, `src/tasks/`, …) and import it via '~/…'.",
+  libEntry: "'{{spec}}' is inside the lib module '{{module}}': import it through the module's index ('~/{{entry}}').",
 };
 
 export const importPathsRule = {
@@ -64,15 +73,18 @@ export const importPathsRule = {
         ? `${sideRoot(file)}/${spec.slice(2)}`
         : posix.normalize(posix.join(posix.dirname(file), spec));
       const shared = sharedRootOf(target);
-      const report = (messageId, fixed) =>
+      const report = (messageId, fixed, extra = {}) =>
         context.report({
           node: source,
           messageId,
-          data: { spec },
+          data: { spec, ...extra },
           fix: fixed ? (fixer) => fixer.replaceText(source, `'${fixed}'`) : undefined,
         });
 
-      if (posix.dirname(target) === ownDir) {
+      const libModule = libModuleOf(target);
+      if (libModule && !within(file, libModule)) {
+        report('libEntry', undefined, { module: libModule, entry: libModule.slice('src/'.length) });
+      } else if (posix.dirname(target) === ownDir) {
         if (isAlias) report('useRelative', relativeSpec(file, target));
       } else if (shared && !within(branch, shared)) {
         if (!isAlias) report('useAlias', `~/${posix.relative(sideRoot(file), target)}`);

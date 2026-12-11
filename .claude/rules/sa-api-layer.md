@@ -35,6 +35,15 @@ export const cart = {
 - **The API layer doesn't know who is logged in** — it must not read the store (`deps-api`). A task reads the user from the store and passes it in explicitly: `api.favorites.list(user, signal)`; the transport sends it (here as `X-User-Email`). The dependency stays one-way: task → store, task → API.
 - **`callApi` throws `HttpError`** (`status` + the server's message) for a non-2xx answer. It is re-exported from `~/api/api`, so tasks can branch on it without touching the transport: `if (error instanceof HttpError && error.status === 401) logOut()`.
 
+## Live stream from the backend
+
+Messages the server pushes (Server-Sent Events) are communication with the backend too, so they live here, not in `lib/`:
+
+- **One connection for the whole app.** A transport next to `callApi` wraps `EventSource` (URL, JSON, skipping malformed messages); one API method `listen(onMessage)` returns `stop`.
+- **Messages are a typed union with a `type`** in `~types/api`. A new kind of message is a new member, not a new connection.
+- **Who listens**: a component that renders nothing (`return null`), mounted once near the root. Its presenter opens the stream in `useEffect` through a task and closes it on unmount.
+- **Who sorts**: a task called for every message: a `switch` on `type` hands each one to its consumer (a lib module's setter, the store) and skips types it doesn't know.
+
 ## Server: an external API
 
 The same shape for an external API the server calls: one folder per API (in this repo `server/src/tvmaze/`) with an API object (`tvmaze.shows.get(id)`) over its own transport. Caching is a business rule, so it is **not** in the API object: a task wraps the call (`loadCached(key, () => tvmaze.shows.get(id))`).
