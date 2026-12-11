@@ -106,6 +106,8 @@ Keep the data flow simple and predictable:
 - **The first load on mount** starts in `useEffect` without a synchronous `setState`: the initial state (`params`, `isFetching = true`) comes from `useState` initializers (e.g. read from the URL), the effect only starts the task and sets state in its continuation.
 - **Calling a task**: `const result = await task()`, then branch on `result.ok` (data → render or toast; `result.error` → error state or toast). No try/catch around a task: it never throws, it already logged the error. Keep pending flags local (`setIsPending(true)` before, `false` after). No Redux round-trip for loading flags.
 - **`useCallback` / `useMemo` only where a stable reference matters** (a dependency of an effect, a prop of a memoized child, an expensive derivation).
+- **A presenter that only subscribes and returns nothing** (keeping the URL in sync, listening to a live stream) doesn't belong to a layout component: each change would re-render the layout and every child. Put it in a sibling component that renders nothing (`usePresenter(); return null`). The layout then renders once, and each child re-renders only from its own subscriptions.
+- **`React.memo` only where a parent re-renders by design and passes the same props.** Children without props of a layout that never re-renders gain nothing from it.
 
 ```ts
 // AddToCartButton/logic/usePresenter.ts

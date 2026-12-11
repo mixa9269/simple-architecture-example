@@ -1,13 +1,13 @@
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { searchStore } from '../../entities/searchStore';
-import { filterByGenre } from '../../tasks/filterByGenre';
-import { openPage } from '../../tasks/openPage';
-import { resetSearch } from '../../tasks/resetSearch';
-import { submitQuery } from '../../tasks/submitQuery';
-import { typeQuery } from '../../tasks/typeQuery';
+import { searchStore } from '../../../entities/searchStore';
+import { filterByGenre } from '../../../tasks/filterByGenre';
+import { openPage } from '../../../tasks/openPage';
+import { resetSearch } from '../../../tasks/resetSearch';
+import { submitQuery } from '../../../tasks/submitQuery';
+import { typeQuery } from '../../../tasks/typeQuery';
 import { renderHookInRouter } from '~/testUtils/storeTestUtils';
-import { FOREST_SHOWS, flushRequests, names, stubShowsApi } from '../../testUtils/searchTestUtils';
+import { FOREST_SHOWS, flushRequests, names, stubShowsApi } from '../../../testUtils/searchTestUtils';
 import { usePresenter } from '../usePresenter';
 
 const render = (url: string) =>
@@ -28,7 +28,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ShowsExplorer usePresenter — the search and the URL', () => {
+describe('SearchUrlSync usePresenter — the search and the URL', () => {
   it('opens the search from the URL and keeps the URL while it loads', async () => {
     const { result } = render('/?q=forest&genre=Drama&page=2');
     expect(state()).toMatchObject({ query: 'forest', isFetching: true });
