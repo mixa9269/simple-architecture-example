@@ -1,21 +1,13 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { connectFeatureFlags } from '~/lib/featureFlags';
-import { emitFlags, stubEventSource } from '~/testUtils/eventSourceTestUtils';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeatureFlags } from '~/lib/featureFlags';
 import { FOREST_SHOWS, fakeShowsPage, setSearch } from '../../../testUtils/searchTestUtils';
 import { resetSearch } from '../../../tasks/resetSearch';
 import { usePresenter } from '../usePresenter';
 
-beforeEach(() => {
-  resetSearch();
-  stubEventSource();
-  connectFeatureFlags('/api/feature-flags/stream');
-});
+beforeEach(() => resetSearch());
 
-afterEach(() => {
-  emitFlags({});
-  vi.unstubAllGlobals();
-});
+afterEach(() => setFeatureFlags({}));
 
 describe('ShowsList usePresenter', () => {
   it('is hidden with nothing to show', () => {
@@ -28,7 +20,7 @@ describe('ShowsList usePresenter', () => {
     const { result } = renderHook(() => usePresenter());
     expect(result.current).toMatchObject({ isHidden: false, isRows: false });
 
-    act(() => emitFlags({ showCardRows: true }));
+    act(() => setFeatureFlags({ showCardRows: true }));
     expect(result.current.isRows).toBe(true);
   });
 });

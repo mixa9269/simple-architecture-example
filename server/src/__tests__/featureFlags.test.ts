@@ -1,9 +1,7 @@
-import type { AddressInfo } from 'node:net';
 import request from 'supertest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { resetFeatureFlags } from '~/entities/featureFlags';
-import { listFlagSubscribers } from '~/entities/flagSubscribers';
 
 const app = createApp();
 
@@ -34,27 +32,9 @@ describe('GET /api/feature-flags', () => {
     expect(unknown.status).toBe(404);
     expect(unknown.body).toEqual({ error: 'Unknown feature flag "nope"' });
   });
-});
 
-describe('GET /api/feature-flags/stream', () => {
-  it('sends the flags at once and again after a change, and forgets a closed stream', async () => {
-    const server = app.listen(0);
-    const { port } = server.address() as AddressInfo;
-    const base = `http://localhost:${port}/api/feature-flags`;
-    const controller = new AbortController();
-
-    const res = await fetch(`${base}/stream`, { signal: controller.signal });
-    expect(res.headers.get('content-type')).toBe('text/event-stream');
-    const reader = res.body!.getReader();
-    const decoder = new TextDecoder();
-    const nextEvent = async () => decoder.decode((await reader.read()).value);
-
-    expect(await nextEvent()).toBe('event: flags\ndata: {"flags":{"showCardRows":false}}\n\n');
-    await fetch(`${base}/showCardRows/set?value=true`);
-    expect(await nextEvent()).toBe('event: flags\ndata: {"flags":{"showCardRows":true}}\n\n');
-
-    controller.abort();
-    await vi.waitFor(() => expect(listFlagSubscribers()).toEqual([]));
-    await new Promise((resolve) => server.close(resolve));
+  it('has no stream of its own: live changes go over /api/events', async () => {
+    const res = await request(app).get('/api/feature-flags/stream');
+    expect(res.status).toBe(404);
   });
 });

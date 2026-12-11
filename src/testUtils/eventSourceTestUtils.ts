@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import type { ServerMessage } from '~types/api';
 
 type Listener = (message: { data: string }) => void;
 
@@ -34,7 +35,7 @@ export function stubEventSource() {
   vi.stubGlobal('EventSource', FakeEventSource);
 }
 
-/** The server's `flags` event on the last opened stream. */
-export function emitFlags(flags: Record<string, boolean>) {
-  FakeEventSource.last?.emit('flags', JSON.stringify({ flags }));
+/** The server sends this message on the last opened stream (an unnamed SSE event = `message`). */
+export function emitServerMessage(message: ServerMessage) {
+  FakeEventSource.last?.emit('message', JSON.stringify(message));
 }

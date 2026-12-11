@@ -28,11 +28,11 @@ main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → c
 | The presenter is the bridge between the View and the tasks: calls tasks, keeps their data in `useState` and passes it down as props, returns ready-to-render values; reads only global data from the store; takes props whole; no `setState` in render | `sa-presenter-layer.md` |
 | All JS logic of a component lives in its `logic/` folder; tasks in `logic/tasks/` | `sa-logic-folder.md` |
 | A task = verb-named arrow function with a contract designed by its caller: `try { await api.x.y() } catch { log }` → returns `{ ok, data \| error }`; no React, no UI library, no display imports; writes the store only for global data | `sa-tasks-layer.md` |
-| Servers are called through an API object `api.<domain>.<method>()` (`tvmaze.*` on the server): thin typed arrows, only tasks call it | `sa-api-layer.md` |
-| Entities = stores, get/set, no logic: the global Redux Toolkit store for app-wide data (the session, the favorites); a local zustand store when a feature's children can't keep their logic because it depends on shared state; otherwise a screen's data stays in its presenter | `sa-entities.md` |
+| Servers are called through an API object `api.<domain>.<method>()` (the same shape on the server for an external API): thin typed arrows, only tasks call it; the backend's live stream belongs here too | `sa-api-layer.md` |
+| Entities = stores, get/set, no logic: the global Redux Toolkit store for app-wide data; a local zustand store when a feature's children can't keep their logic because it depends on shared state; otherwise a screen's data stays in its presenter | `sa-entities.md` |
 | The device storage through `storage.<kind>.<method>()`, the lib module `src/lib/storage/`: one adapter per kind of data, private keys, only tasks use it | `sa-storage.md` |
 | `lib/` = integration modules with anything third-party (browser APIs, SDKs): `lib/<module>/` entered via `index.ts`, framework-agnostic `core/`, `adapters/` fit it to the consumers (hooks allowed, `useSyncExternalStore` for browser-state subscriptions); adapters depend on core | `sa-lib.md` |
-| Backend: thin Express routes, tasks without `express`, `const cache = {}` / `const favorite = {}` entities; data rules on the server, presentation on the client | `sa-backend.md` |
+| Backend: thin Express routes, tasks without `express`, entities as plain in-memory objects; data rules on the server, presentation on the client | `sa-backend.md` |
 | Max **120 lines** per file (ESLint `max-lines`), frontend and backend | `sa-file-size-120.md` |
 | Each component has its own folder (View, `types.ts` with `Props`, `*.module.css`, `logic/`); single-use children nest inside the parent; folders mirror the UI | `sa-component-tree.md` |
 | Imports by tree branch: relative inside the own branch (up and down), `~/` (= `src/` or `server/src/`) only for shared code, never into a sibling branch; the contract via `~types/` | `sa-imports.md` |
@@ -54,13 +54,11 @@ ESLint enforcement: `eslint/simple-architecture.js` + `eslint/simple-architectur
 The rules describe patterns; the code itself is the map. Read the folders instead of relying on a list here.
 
 - `src/App/` — the component tree; folders mirror the UI (`sa-component-tree.md`).
-- `src/api/` — the API object over `callApi`; `src/entities/` — the global store; `src/lib/` — integration modules (`core/` + `adapters/`: `featureFlags`, `storage`, `timers`) and small plumbing that is not a task.
+- `src/api/` — the API object over `callApi`; `src/entities/` — the global store; `src/lib/` — integration modules (`core/` + `adapters/`) and small plumbing that is not a task.
 - `server/src/` — routes → tasks → entities, plus one folder per external API (`sa-backend.md`).
 - `types/` — types both sides use: the API contract and `TaskResult` (named for what is inside, not "shared").
 - `eslint/` — the enforced part of these rules.
 
-Reference implementations worth copying: a feature with a local store, children that own their logic — `src/App/ShowsExplorer/` (`entities/`, `tasks/`); global data with a task writing the store — the favorites (`src/entities/favorites/`, `FavoriteStar`); the session and a page with redirects — `src/entities/session/`, `src/tasks/`, `src/App/LoginPage/`; a lib module with a live subscription — `src/lib/featureFlags/` (server side: `featureFlagsRoutes` + `openEventStream`).
-
-Tests (Vitest) live in `__tests__/` next to the code they cover and import it relatively (`../usePresenter`): pure functions, hooks and presenters (`renderHook`), tasks with a stubbed `fetch`. Shared test helpers: `src/testUtils/` for the app, `Feature/testUtils/` for one feature's subtree (`ShowsExplorer/testUtils/searchTestUtils.ts`). No tests of Mantine rendering. Two Vitest projects: `web` (jsdom, `src/`) and `server` (node, `server/`).
+Tests (Vitest) live in `__tests__/` next to the code they cover and import it relatively (`../usePresenter`): pure functions, hooks and presenters (`renderHook`), tasks with a stubbed `fetch`. Shared test helpers: `src/testUtils/` for the app, `Feature/testUtils/` for one feature's subtree. No tests of Mantine rendering. Two Vitest projects: `web` (jsdom, `src/`) and `server` (node, `server/`).
 
 Goal of the architecture: minimize the human effort to build **and maintain** the system. When in doubt, choose the option that makes the code easier to change later: more small files, clearer abstractions.

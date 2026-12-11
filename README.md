@@ -37,9 +37,9 @@ Homework #3 (authentication & personal favorites):
 Homework #4 (feature flags & the `lib/` abstraction):
 
 - **feature flags on the server**: any number of flags (`showCardRows` for now), kept in memory; change one right from the browser: `GET /api/feature-flags/showCardRows/set?value=on` (`off` to turn it back)
-- **live update without a reload**: the server pushes every change over **Server-Sent Events** (`/api/feature-flags/stream`), so the cards of every open tab switch at once
+- **live update without a reload**: the server pushes every change over **Server-Sent Events**, so the cards of every open tab switch at once. After the review it is one stream for everything the server pushes (`/api/events`, messages with a `type`): `src/api/` owns the connection, the `ServerMessageListener` component (renders nothing) listens while the app is open, and a task sorts the messages by `type` (flags → `lib/featureFlags`)
 - **a new card design** behind `showCardRows`: wide rows with the poster on the left and the details on the right
-- **`lib/` modules** (core + adapters, entry via `index.ts`): `lib/featureFlags` (an `EventSource` wrapper + `useFeatureFlag` over `useSyncExternalStore`), `lib/storage` (the device storage, moved from `src/storage/`), `lib/timers` (the search debounce as `useDebounce`)
+- **`lib/` modules** (core + adapters, entry via `index.ts`): `lib/featureFlags` (the flags received last + `useFeatureFlag` over `useSyncExternalStore`), `lib/storage` (the device storage, moved from `src/storage/`), `lib/timers` (the search debounce as `useDebounce`)
 
 Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications), Redux Toolkit, zustand, React Router, CSS Modules, Express, Vitest.
 
@@ -53,7 +53,7 @@ Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications)
 | POST | `/api/favorites/:id/toggle` | `{ show, isFavorite, favorites }` |
 | GET | `/api/feature-flags` | `{ flags }`: every flag with its value |
 | GET | `/api/feature-flags/:name/set?value=on\|off` | `{ flags }` after the change; 404 for an unknown flag, 400 for a bad value |
-| GET | `/api/feature-flags/stream` | Server-Sent Events: `event: flags` with `{ flags }` at once and after every change |
+| GET | `/api/events` | Server-Sent Events: `ServerMessage`s (`{ type: 'feature-flags', flags }`) at once and after every change |
 | GET | `/api/health` | `{ ok: true }` |
 
 Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts). The data lives in the server's memory: a restart clears the cache, the users and the favorites (the app then asks to log in again) and resets the feature flags to their defaults.

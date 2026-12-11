@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { listFeatureFlags, resetFeatureFlags } from '~/entities/featureFlags';
-import { clearFlagSubscribers } from '~/entities/flagSubscribers';
+import { clearServerEventSubscribers } from '~/entities/serverEventSubscribers';
 import { setFeatureFlag } from '../setFeatureFlag';
-import { subscribeToFeatureFlags } from '../subscribeToFeatureFlags';
+import { subscribeToServerEvents } from '../subscribeToServerEvents';
 
 afterEach(() => {
   resetFeatureFlags();
-  clearFlagSubscribers();
+  clearServerEventSubscribers();
 });
 
 describe('setFeatureFlag', () => {
@@ -28,14 +28,14 @@ describe('setFeatureFlag', () => {
   it('tells every subscriber: the current flags at once, then each change', () => {
     const first = vi.fn();
     const second = vi.fn();
-    subscribeToFeatureFlags(first);
-    const stopSecond = subscribeToFeatureFlags(second);
-    expect(first).toHaveBeenLastCalledWith({ showCardRows: false });
+    subscribeToServerEvents(first);
+    const stopSecond = subscribeToServerEvents(second);
+    expect(first).toHaveBeenLastCalledWith({ type: 'feature-flags', flags: { showCardRows: false } });
 
     stopSecond();
     setFeatureFlag('showCardRows', true);
 
-    expect(first).toHaveBeenLastCalledWith({ showCardRows: true });
+    expect(first).toHaveBeenLastCalledWith({ type: 'feature-flags', flags: { showCardRows: true } });
     expect(second).toHaveBeenCalledTimes(1);
   });
 });

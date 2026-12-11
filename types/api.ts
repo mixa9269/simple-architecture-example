@@ -78,7 +78,13 @@ export type FeatureFlagName = 'showCardRows';
 /** The value of every flag: on or off. */
 export type FeatureFlags = Record<FeatureFlagName, boolean>;
 
-/** GET /api/feature-flags, GET /api/feature-flags/:name/set?value=, the `flags` event of the stream */
+/** GET /api/feature-flags, GET /api/feature-flags/:name/set?value= */
 export interface FeatureFlagsAnswer {
   flags: FeatureFlags;
 }
+
+/**
+ * A message of the live stream GET /api/events: `type` says which part of the app it is for.
+ * A union, one member per type; a client skips the types it doesn't know.
+ */
+export type ServerMessage = { type: 'feature-flags'; flags: FeatureFlags };

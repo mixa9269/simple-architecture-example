@@ -1,5 +1,5 @@
 ---
-description: Simple Architecture — lib/ holds integration modules with anything third-party (browser APIs, SDKs, a live stream from our server): lib/<module>/ with index.ts as the only entry, core/ (framework-agnostic wrappers, rarely changed) and adapters/ (fit the core to the consumers, hooks allowed); adapters depend on core, never the reverse
+description: Simple Architecture — lib/ holds integration modules with anything third-party (browser APIs, SDKs) and app-wide state of an integration (the feature flags): lib/<module>/ with index.ts as the only entry, core/ (framework-agnostic wrappers, rarely changed) and adapters/ (fit the core to the consumers, hooks allowed); adapters depend on core, never the reverse
 paths:
   - "src/lib/**"
 ---
@@ -8,19 +8,18 @@ paths:
 
 The business needs the *result* of an integration — "is this flag on", the saved email, "run the search after a pause" — not how it was obtained. So every integration with something third-party lives in a module of `src/lib/` and hides its implementation behind a small interface of our own:
 
-- a browser API: `localStorage`, `EventSource`, timers, geolocation, window size, the clipboard;
+- a browser API: `localStorage`, timers, geolocation, window size, the clipboard;
 - an SDK or a service: maps, analytics, push notifications.
 
-Requests to our backend stay in `src/api/` (`sa-api-layer.md`). Small app-wide plumbing that integrates nothing (result builders, pure helpers) stays as single files at the top of `lib/`, without `core/` and `adapters/`.
+Communication with our backend — requests and its live stream — stays in `src/api/` (`sa-api-layer.md`); a lib module may keep what a task received from there and give access to it. Small app-wide plumbing that integrates nothing (result builders, pure helpers) stays as single files at the top of `lib/`, without `core/` and `adapters/`.
 
 ## Structure
 
 ```
-src/lib/featureFlags/
+src/lib/<module>/
   index.ts                     # the only entry: re-exports what consumers use
-  core/openEventStream.ts      # EventSource wrapper: (url, handlers) → close(); knows nothing about flags
-  adapters/flagsState.ts       # the flags last received + listeners (the external store)
-  adapters/connectFeatureFlags.ts, useFeatureFlag.ts, getFeatureFlag.ts
+  core/<wrapper>.ts            # a framework-agnostic wrapper or plain store
+  adapters/<consumer>.ts       # hooks and functions fitted to the consumers
   __tests__/
 ```
 
@@ -53,17 +52,17 @@ export const useFeatureFlag = (name: FeatureFlagName): boolean =>
 ## Who uses it
 
 - **Presenters** use hook and function adapters for the environment and the UI: a flag, a debounce, the screen size.
-- **Tasks** use them when the result is part of a use case (saving to the device storage). A connection that needs our backend's URL is opened by a task: the URL comes from the API object (only `src/api/` knows the backend), and the task returns a way to close it.
+- **Tasks** use them when the result is part of a use case (saving to the device storage) or to hand over what the server sent (a setter of the module).
 - A lib module imports nothing of the app: no `~/App/*`, store, tasks, `~/api/*`, Mantine or `react-router` (ESLint `deps-lib`, `deps-lib-core`, `deps-lib-adapters`). It may use `~types/*`.
 
 ## Imports
 
 - From outside the module — **only through its index**: `import { useFeatureFlag } from '~/lib/featureFlags'`. The `core/` and `adapters/` files are its internals (ESLint `import-paths`, message `libEntry`).
-- Inside the module — relative paths (`../core/openEventStream`), see `sa-imports.md`.
+- Inside the module — relative paths (`../core/<file>`), see `sa-imports.md`.
 
 ## Tests
 
-In `__tests__/` of the module, through its index. Stub the browser API (`EventSource`: `src/testUtils/eventSourceTestUtils.ts`; timers: `vi.useFakeTimers()`); hooks with `renderHook`.
+In `__tests__/` of the module, through its index. Stub the browser API (timers: `vi.useFakeTimers()`); hooks with `renderHook`.
 
 ## Bad
 
@@ -71,9 +70,9 @@ In `__tests__/` of the module, through its index. Stub the browser API (`EventSo
 window.addEventListener('resize', onResize);                    // in a presenter: a lib adapter
 const timer = useRef(setTimeout(…));                            // a hand-made debounce in a presenter: useDebounce
 import { useState } from 'react';                               // in core/: React belongs to adapters
-import { setFlags } from '../adapters/flagsState';              // in core/: core never imports adapters
-import { readFlag } from '~/lib/featureFlags/adapters/flagsState'; // from a feature: use '~/lib/featureFlags'
-new EventSource(url);                                           // in a task or presenter: lib/featureFlags
+import { useFeatureFlag } from '../adapters/useFeatureFlag';    // in core/: core never imports adapters
+import { readFlag } from '~/lib/featureFlags/core/flagsState';   // from a feature: use '~/lib/featureFlags'
+new EventSource(url);                                           // anywhere but src/api/: the API object's stream
 ```
 
 ## Checklist

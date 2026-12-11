@@ -3,7 +3,7 @@ import type { ApiError } from '~types/api';
 /** Our backend: VITE_API_URL in production (Render), same origin in dev (Vite proxies /api). */
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
-/** The full URL of a backend path, for what `fetch` can't do (e.g. an `EventSource` stream). */
+/** The full URL of a backend path (for `fetch` and the `EventSource` stream). */
 export const apiUrl = (path: string) => `${API_URL}${path}`;
 
 /** A non-2xx answer: the server's message plus the status, so tasks can react to e.g. 401. */

@@ -50,14 +50,14 @@ types/
 
 ## Live updates (SSE)
 
-When a change must reach every open client at once (feature flags), the server pushes it over **Server-Sent Events**, with the same layers:
+When a change must reach every open client at once, the server pushes it over **Server-Sent Events**: **one stream for everything**, whose messages are a typed union in `~types/api` with a `type` (the client sorts them). Not a stream per feature. Same layers:
 
-- **Entity** — the subscribers, as plain callbacks without express types: `const subscriber = new Set<(flags) => void>()` (`entities/flagSubscribers.ts`).
-- **Tasks** — `setFeatureFlag` changes the entity and calls every subscriber; `subscribeToFeatureFlags(listener)` sends the current state at once and returns the unsubscribe.
-- **Route** — HTTP only: `openEventStream(res, onClose)` (`routes/openEventStream.ts`) writes the `text/event-stream` headers, a heartbeat comment every 25 s (proxies close idle streams) and returns `send(event, data)`; the route subscribes with `send` and unsubscribes on `res` `close`.
+- **Entity** — the subscribers, as plain callbacks without express types: `const subscriber = new Set<(message) => void>()`.
+- **Tasks** — a task that changes shared state publishes a message to every subscriber (an inner helper does the loop); the subscribe task sends the current state at once and returns the unsubscribe.
+- **Route** — HTTP only: a helper writes the `text/event-stream` headers and a heartbeat comment every 25 s (proxies close idle streams) and returns `send(message)`; the route subscribes with `send` and unsubscribes on `res` `close`.
 - A change that people make from the browser's address bar is a **GET** with a query: `GET /api/feature-flags/:name/set?value=on`. Only known names can be set (`not-found` otherwise).
 
-The client side is the lib module `src/lib/featureFlags/` (see `sa-lib.md`).
+The client side is the API object's stream (see `sa-api-layer.md`).
 
 ## Dependency direction
 

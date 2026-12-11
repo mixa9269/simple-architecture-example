@@ -1,10 +1,11 @@
 import type { FeatureFlagName, FeatureFlags } from '~types/api';
 
-/** The flags last received from the server; every flag is off until the first event. */
+/** The flags last received from the server; every flag is off until the first message. */
 let flags: Partial<FeatureFlags> = {};
 const listeners = new Set<() => void>();
 
-export const setFlags = (next: Partial<FeatureFlags>) => {
+/** Replaces all flags (a task does it with what the server sent) and tells the listeners. */
+export const setFeatureFlags = (next: Partial<FeatureFlags>) => {
   flags = next;
   for (const listener of listeners) listener();
 };

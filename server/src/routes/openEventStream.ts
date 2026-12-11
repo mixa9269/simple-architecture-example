@@ -5,7 +5,8 @@ const HEARTBEAT_MS = 25_000;
 
 /**
  * Turns the response into a Server-Sent Events stream (`text/event-stream`).
- * Returns `send(event, data)`; `onClose` runs once when the client disconnects.
+ * Returns `send(message)`: an unnamed event, so the client gets it as `message`;
+ * `onClose` runs once when the client disconnects.
  */
 export const openEventStream = (res: Response, onClose: () => void) => {
   res.writeHead(200, {
@@ -23,7 +24,7 @@ export const openEventStream = (res: Response, onClose: () => void) => {
     onClose();
   });
 
-  return (event: string, data: unknown) => {
-    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  return (message: unknown) => {
+    res.write(`data: ${JSON.stringify(message)}\n\n`);
   };
 };
