@@ -10,11 +10,13 @@ paths:
 
 `~/` is an alias of the code root of each side:
 
-- frontend: `~/` = `src/` (`tsconfig.app.json` → `paths`, `vite.config.ts` → `resolve.alias`, Vitest project `web`);
-- backend: `~/` = `server/src/` (`server/tsconfig.json` → `paths`, resolved by `tsx` at runtime, Vitest project `server`);
+- frontend: `~/` = `src/`;
+- backend: `~/` = `server/src/`;
 - both: `~types/` = `types/`, the types both sides use (the API contract, `TaskResult`), imported with `import type` only.
 
-Why `~` and not `@`: `@/App/…` looks like a scoped package (`@mantine/core`) at a glance. `~` reads as "home of this project" — familiar to anyone who used a UNIX shell.
+The alias is configured once for every tool that resolves imports: the TypeScript config, the bundler, the test runner, the server's runtime.
+
+Why `~` and not `@`: `@/App/…` looks like a scoped package (`@scope/package`) at a glance. `~` reads as "home of this project" — familiar to anyone who used a UNIX shell.
 
 ## Branches
 
@@ -25,7 +27,7 @@ The code is a tree; a **branch** is one unit of it:
 | `src/App/<Feature>/…` | `src/App/<Feature>` — a page or a feature (`Shop`, `LoginPage`, `AccountBar`) |
 | `src/App/components/<C>/…` | `src/App/components/<C>` — each shared component is its own branch |
 | `src/<dir>/…` | `src/<dir>` — the app-wide layers `api`, `tasks`, `entities`, `lib`, `testUtils` |
-| `server/src/<dir>/…` | `server/src/<dir>` — the server layers `routes`, `tasks`, `entities`, `tvmaze`, `lib` |
+| `server/src/<dir>/…` | `server/src/<dir>` — the server layers `routes`, `tasks`, `entities`, `lib`, one folder per external API |
 | a root file (`src/main.tsx`, `src/App/App.tsx`, `server/src/app.ts`) | its own folder: it composes the branches below it |
 
 A test in `__tests__/` belongs to the folder it covers.
@@ -35,7 +37,7 @@ A test in `__tests__/` belongs to the folder it covers.
 ## The three cases
 
 1. **Inside the own branch — a relative path**, down (`./`) and up (`../`): `./logic/usePresenter`, `../types`, `../../tasks/openPage`, `../entities/searchStore`.
-2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/featureFlags`, never `~/lib/featureFlags/core/…` (see `sa-lib.md`).
+2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/storage`, never `~/lib/storage/core/…` (see `sa-lib.md`).
 3. **A sibling branch — never.** `Shop` does not import from `LoginPage`. If two branches need the same code, move it up to a shared folder (`App/components/`, `src/tasks/`, `src/lib/`, …) and import it from there with `~/` (see `sa-reusable-components.md`).
 
 Why:

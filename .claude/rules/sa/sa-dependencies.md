@@ -38,22 +38,22 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 
 | Layer | May import | Must not import | ESLint config |
 |---|---|---|---|
-| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, Mantine, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/lib/storage`, `react-redux`, React hooks | `deps-view` |
-| Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
-| Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
-| Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, Mantine | `deps-entities` |
-| Utils `src/**/utils/**` | `~types/*`, own `types.ts`, other utils, lib functions, `import type` from a store | React, Mantine, `react-router`, values from any `entities/`, `~/api/*`, tasks, `~/lib/storage`, hooks (`use*`), Views | `deps-utils` |
+| View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, the UI library, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/lib/storage`, the store bindings, React hooks | `deps-view` |
+| Presenter `src/**/logic/**` | tasks, stores (the store's hook + selectors), `lib/`, the UI library's hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
+| Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, the UI library, `callApi`, `fetch` | `deps-tasks` |
+| Store `src/entities/**`, local `Feature/entities/**` | the store library (its framework-agnostic part), `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, the UI library | `deps-entities` |
+| Utils `src/**/utils/**` | `~types/*`, own `types.ts`, other utils, lib functions, `import type` from a store | React, the UI library, `react-router`, values from any `entities/`, `~/api/*`, tasks, `~/lib/storage`, hooks (`use*`), Views | `deps-utils` |
 | API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
-| `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
+| `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, the UI library | `deps-lib` |
 | lib module core `src/lib/*/core/**` | its own core files | the same + its `adapters/` | `deps-lib-core` |
-| lib module adapters `src/lib/*/adapters/**` | its core, React hooks | `~/App/*`, entities, `~/api/*`, tasks, Mantine, `react-router` | `deps-lib-adapters` |
+| lib module adapters `src/lib/*/adapters/**` | its core, React hooks | `~/App/*`, entities, `~/api/*`, tasks, the UI library, `react-router` | `deps-lib-adapters` |
 
-Backend (`server/src/`): `index → app → routes → tasks → entities / tvmaze / lib`.
+Backend (`server/src/`): `index → app → routes → tasks → entities / <externalApi> / lib`.
 
 | Layer | Must not import | ESLint config |
 |---|---|---|
-| `tasks/` | `~/routes/*`, `express`, `cors`, `requestTvmaze` (use `tvmaze.*`) | `deps-server-tasks` |
-| `entities/`, `tvmaze/` | `~/tasks/*`, `~/routes/*`, `express`, `cors` | `deps-server-entities` |
+| `tasks/` | `~/routes/*`, the HTTP framework, an external API's transport (use its API object) | `deps-server-tasks` |
+| `entities/`, `<externalApi>/` | `~/tasks/*`, `~/routes/*`, the HTTP framework | `deps-server-entities` |
 | `lib/` | `~/tasks/*`, `~/routes/*`, `~/entities/*` | `deps-server-lib` |
 
 All configs: `eslint/simple-architecture-dependencies.js`.
@@ -71,15 +71,15 @@ The arrows above are imports, but the layers are kept loose by **contracts** —
 
   Design it from the caller's side first: "what do I want from this task?" — `const { products, categories } = await loadProducts({ query })`. While the contract holds, either side changes alone: loading over sockets touches only the task; loading on click instead of on mount touches only the presenter.
 - **View ↔ Presenter.** The View says what it needs to render — `value`, `options`, `onChange`, `disabled` — and the presenter delivers exactly that. The View is markup only; store changes stop at the presenter.
-- **A library behind a module.** The app depends on a small interface of our own, and one module depends on the library: `api.shows.search()` over `callApi`. Replacing the transport or the library touches that module only. How: `sa-api-layer.md` (servers), `sa-lib.md` (browser APIs, SDKs).
+- **A library behind a module.** The app depends on a small interface of our own, and one module depends on the library: `api.products.search()` over `callApi`. Replacing the transport or the library touches that module only. How: `sa-api-layer.md` (servers), `sa-lib.md` (browser APIs, SDKs).
 
-**Objects in contracts.** Pass and return objects where a contract may grow: `sessionStarted(user)`, `signIn({ user })`, `loadProducts({ query })`, `return success({ show, isFavorite })`. A new field then extends the contract without breaking any caller, and the call site names what it passes. A single primitive is fine when it will stay one (`removeFromCart(id)`).
+**Objects in contracts.** Pass and return objects where a contract may grow: `sessionStarted(user)`, `signIn({ user })`, `loadProducts({ query })`, `return success({ product, isInCart })`. A new field then extends the contract without breaking any caller, and the call site names what it passes. A single primitive is fine when it will stay one (`removeFromCart(id)`).
 
 Contracts also help reading, like links in Wikipedia: `await loadHomePageVideos()` is one line that says what happens; follow the "link" into the task only when *how* matters for your change.
 
 ## Identity goes down as a parameter
 
-Who is logged in is global data (the store). Lower layers that need it — the API object, the transport — **get it as a parameter** from the task (`api.favorites.list(user, signal)`), never by importing the store upwards. The same for navigation: tasks report, presenters navigate (`sa-routing.md`).
+Who is logged in is global data (the store). Lower layers that need it — the API object, the transport — **get it as a parameter** from the task (`api.cart.list(user, signal)`), never by importing the store upwards. The same for navigation: tasks report, presenters navigate (`sa-routing.md`).
 
 ## When you add code
 

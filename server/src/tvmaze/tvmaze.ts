@@ -3,7 +3,7 @@ import type { TvmazeSearchItem, TvmazeShow } from './types';
 
 /**
  * The TVmaze API, grouped by domain: `await tvmaze.shows.search(query)`.
- * Only tasks call it (see .claude/rules/sa-api-layer.md).
+ * Only tasks call it (see .claude/rules/sa/sa-api-layer.md).
  */
 export const tvmaze = {
   shows: {

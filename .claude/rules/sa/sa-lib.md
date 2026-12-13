@@ -1,12 +1,12 @@
 ---
-description: Simple Architecture — lib/ holds integration modules with anything third-party (browser APIs, SDKs) and app-wide state of an integration (the feature flags): lib/<module>/ with index.ts as the only entry, core/ (framework-agnostic wrappers, rarely changed) and adapters/ (fit the core to the consumers, hooks allowed); adapters depend on core, never the reverse
+description: Simple Architecture — lib/ holds integration modules with anything third-party (browser APIs, SDKs) and app-wide state of an integration (the values it last received): lib/<module>/ with index.ts as the only entry, core/ (framework-agnostic wrappers, rarely changed) and adapters/ (fit the core to the consumers, hooks allowed); adapters depend on core, never the reverse
 paths:
   - "src/lib/**"
 ---
 
 # `lib/`: integration modules
 
-The business needs the *result* of an integration — "is this flag on", the saved email, "run the search after a pause" — not how it was obtained. So every integration with something third-party lives in a module of `src/lib/` and hides its implementation behind a small interface of our own:
+The business needs the *result* of an integration — "is the device online", the saved user, "run the search after a pause" — not how it was obtained. So every integration with something third-party lives in a module of `src/lib/` and hides its implementation behind a small interface of our own:
 
 - a browser API: `localStorage`, timers, geolocation, window size, the clipboard;
 - an SDK or a service: maps, analytics, push notifications.
@@ -23,7 +23,7 @@ src/lib/<module>/
   __tests__/
 ```
 
-- **`core/`** — generic wrappers over the external thing: a new interface over the browser API or the service, more convenient for us. Framework-agnostic (no React, no Mantine, nothing of the app): the same core would work in a Vue or jQuery project. Returns raw data, so different adapters can use it differently. Changes almost never.
+- **`core/`** — generic wrappers over the external thing: a new interface over the browser API or the service, more convenient for us. Framework-agnostic (no React, no UI library, nothing of the app): the same core would work in a Vue or jQuery project. Returns raw data, so different adapters can use it differently. Changes almost never.
 - **`adapters/`** — fit the core to what the consumers need: convert the raw data to our format, keep the integration's state, integrate with React. Change often.
 - **Adapters import core; core never imports adapters.** What changes often depends on what changes rarely (`sa-dependencies.md`), so a new adapter never touches the core.
 
@@ -32,21 +32,21 @@ src/lib/<module>/
 Start with how the caller wants to use the module, then implement it — otherwise the implementation dictates the interface. It is the same contract as between a presenter and a task (`sa-dependencies.md`):
 
 ```ts
-const isRows = useFeatureFlag('showCardRows');            // what the presenter wants
+const isOnline = useOnline();                             // what the presenter wants
 const search = useDebounce(submitQuery, SEARCH_DEBOUNCE_MS);
 ```
 
 ## Adapters
 
 - **The React side stays thin.** A hook adapter only connects React to a plain object or function that does the work (`useDebounce` keeps one `createDebounce(...)`).
-- **Hook + function pair** when both are needed: `useFeatureFlag(name)` subscribes and re-renders on change; `getFeatureFlag(name)` reads once, e.g. in a click handler. Write only the adapters the project uses.
+- **Hook + function pair** when both are needed: `useOnline()` subscribes and re-renders on change; `isOnline()` reads once, e.g. in a click handler. Write only the adapters the project uses.
 - **A subscription to external state** (a live stream, window size, online) is a hook over `useSyncExternalStore(subscribe, getSnapshot)`, not `useEffect` + `useState` + `addEventListener`. `getSnapshot` returns a primitive (or the same reference): a new object on each call re-renders forever.
-- **The state of the integration** (the flags last received) may live in the module as that external store. App data — what the user works with — still goes to `entities/` (`sa-entities.md`).
+- **The state of the integration** (the values last received) may live in the module as that external store. App data — what the user works with — still goes to `entities/` (`sa-entities.md`).
 
 ```ts
-// src/lib/featureFlags/adapters/useFeatureFlag.ts
-export const useFeatureFlag = (name: FeatureFlagName): boolean =>
-  useSyncExternalStore(subscribe, () => readFlag(name));
+// src/lib/network/adapters/useOnline.ts
+export const useOnline = (): boolean =>
+  useSyncExternalStore(subscribeToOnline, readOnline);
 ```
 
 ## Utility modules
@@ -57,11 +57,11 @@ A set of reusable helpers of **one domain** — dates (`formatPostedAt`, `format
 
 - **Presenters** use hook and function adapters for the environment and the UI: a flag, a debounce, the screen size.
 - **Tasks** use them when the result is part of a use case (saving to the device storage) or to hand over what the server sent (a setter of the module).
-- A lib module imports nothing of the app: no `~/App/*`, store, tasks, `~/api/*`, Mantine or `react-router` (ESLint `deps-lib`, `deps-lib-core`, `deps-lib-adapters`). It may use `~types/*`.
+- A lib module imports nothing of the app: no `~/App/*`, store, tasks, `~/api/*`, the UI library or `react-router` (ESLint `deps-lib`, `deps-lib-core`, `deps-lib-adapters`). It may use `~types/*`.
 
 ## Imports
 
-- From outside the module — **only through its index**: `import { useFeatureFlag } from '~/lib/featureFlags'`. The `core/` and `adapters/` files are its internals (ESLint `import-paths`, message `libEntry`).
+- From outside the module — **only through its index**: `import { useOnline } from '~/lib/network'`. The `core/` and `adapters/` files are its internals (ESLint `import-paths`, message `libEntry`).
 - Inside the module — relative paths (`../core/<file>`), see `sa-imports.md`.
 
 ## Tests
@@ -74,8 +74,8 @@ In `__tests__/` of the module, through its index. Stub the browser API (timers: 
 window.addEventListener('resize', onResize);                    // in a presenter: a lib adapter
 const timer = useRef(setTimeout(…));                            // a hand-made debounce in a presenter: useDebounce
 import { useState } from 'react';                               // in core/: React belongs to adapters
-import { useFeatureFlag } from '../adapters/useFeatureFlag';    // in core/: core never imports adapters
-import { readFlag } from '~/lib/featureFlags/core/flagsState';   // from a feature: use '~/lib/featureFlags'
+import { useOnline } from '../adapters/useOnline';              // in core/: core never imports adapters
+import { readOnline } from '~/lib/network/core/onlineState';    // from a feature: use '~/lib/network'
 new EventSource(url);                                           // anywhere but src/api/: the API object's stream
 ```
 

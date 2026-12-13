@@ -1,5 +1,5 @@
 ---
-description: Simple Architecture — product analytics: a lib module with a fire-and-forget track(name, props) and an injected sender; events typed in the API contract; tasks track the outcomes of use cases, presenters the UI-only actions; page views from one render-nothing component; the session tasks set the identity
+description: This project's product analytics — a lib module with a fire-and-forget track(name, props) and an injected sender; events typed in the API contract; tasks track the outcomes of use cases, presenters the UI-only actions; page views from one render-nothing component; the session tasks set the identity
 paths:
   - "src/**/*"
   - "server/src/**/*"
@@ -44,3 +44,8 @@ useEffect(() => track('search_completed', …), [page]); // an outcome found by 
 track('click', { data: show });                        // a vague name and a whole object
 fetch('/api/analytics', …);                            // inside the lib module: inject the sender
 ```
+
+## In this project
+
+- The events are visible on an admin page at `/#/admin/analytics`, reachable by URL only (no link in the UI). Admin pages are not tracked.
+- The server keeps the last 500 events per user in memory; guests share one anonymous group.

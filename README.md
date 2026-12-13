@@ -90,7 +90,12 @@ If the Render URL changes, update `.env.production`. On the free plan the servic
 
 ## AI rules
 
-Architecture rules for Claude Code live in [`.claude/rules`](.claude/rules):
+Rules for Claude Code live in [`.claude/rules`](.claude/rules), in two parts:
+
+- [`sa/`](.claude/rules/sa): Simple Architecture itself. It is portable, with no names from this app, and can be copied to the next project as is.
+- [`project/`](.claude/rules/project): how this app applies it: the stack (Mantine, Redux Toolkit, zustand, `HashRouter`), the backend (Express, TVmaze, login by email, SSE, Render) and the analytics.
+
+In short:
 
 - VIPER mapping: View = component, Presenter = `logic/usePresenter`, Interactor = **Tasks**, Entity = Redux store, Router stays in the presenter
 - View layer = JSX + `usePresenter(props)` only; a component without logic is plain JSX

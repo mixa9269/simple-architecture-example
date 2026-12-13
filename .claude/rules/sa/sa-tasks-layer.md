@@ -57,23 +57,23 @@ The presenter branches on the result (see `sa-presenter-layer.md`):
 
 ```ts
 const result = await addToCart(product.id);
-notifications.show(result.ok ? getAddedToast(result.data) : getErrorToast(result.error));
+showToast(result.ok ? getAddedToast(result.data) : getErrorToast(result.error));
 ```
 
 **Entry tasks** (called by a presenter or a route) return a result. **Inner helper tasks**, called only by other tasks (e.g. a caching helper on the server), may throw: the entry task's `catch` handles it.
 
 ## Session-aware tasks
 
-- A task that acts **for the user** reads the identity from the store through a selector (`selectUserEmail(store.getState())`) and passes it to the API. Without a user it doesn't call the server: it returns a result ("Log in to add favorites"), and the **presenter** decides what to do (toast + go to the login page).
+- A task that acts **for the user** reads the identity from the store through a selector (`selectUser(store.getState())`) and passes it to the API. Without a user it doesn't call the server: it returns a result ("Log in to use the cart"), and the **presenter** decides what to do (toast + go to the login page).
 - **401** means the server no longer knows the user (e.g. after a restart): the task ends the session (`logOut()`) and reports "Please log in again".
-- App-wide tasks live in `src/tasks/` (`restoreSession`, `logOut`): called from several places (`main.tsx`, the account bar, the favorites tasks).
+- App-wide tasks live in `src/tasks/` (`restoreSession`, `logOut`): called from several places (`main.tsx`, the account menu, every task that can get a 401).
 
 ```ts
 // src/tasks/restoreSession.ts — global task, called once from main.tsx before the first render
-export const restoreSession = (): TaskResult<string | null> => {
-  const email = readSavedEmail();
-  if (email) store.dispatch(sessionStarted({ email }));
-  return success(email);
+export const restoreSession = (): TaskResult<User | null> => {
+  const user = storage.session.read();
+  if (user) store.dispatch(sessionStarted(user));
+  return success(user);
 };
 ```
 
@@ -82,17 +82,17 @@ export const restoreSession = (): TaskResult<string | null> => {
 When the UI should react at once (a star, a like), the task writes the expected global data **before** the request, lets the server's answer replace it, and on an error rolls back only its own change. The presenter still awaits the result for the toast.
 
 ```ts
-// FavoriteButton/logic/tasks/toggleFavorite.ts — takes the whole item: an optimistic add needs it
+// WishlistButton/logic/tasks/toggleWishlist.ts — takes the whole item: an optimistic add needs it
 const flip = (item: Item) =>
-  store.dispatch(favoritesReceived(toggleInList(selectFavorites(store.getState()), item)));
+  store.dispatch(wishlistReceived(toggleInList(selectWishlist(store.getState()), item)));
 
-export const toggleFavorite = async (item: Item): Promise<TaskResult<ToggleResult>> => {
-  const user = selectUserEmail(store.getState());
-  if (!user) return { ok: false, error: 'Log in to add favorites' };
+export const toggleWishlist = async (item: Item): Promise<TaskResult<ToggleResult>> => {
+  const user = selectUser(store.getState());
+  if (!user) return { ok: false, error: 'Log in to use the wishlist' };
   flip(item);                                       // the UI changes now
   try {
-    const answer = await api.favorites.toggle(user, item.id);
-    store.dispatch(favoritesReceived(answer.favorites)); // the server decides
+    const answer = await api.wishlist.toggle(user, item.id);
+    store.dispatch(wishlistReceived(answer.items));      // the server decides
     return success(answer);
   } catch (error) {
     flip(item);                                     // roll back this item only
@@ -115,21 +115,21 @@ export const openPage = (page: number) => {
 
 ## What a task may use
 
-- The **API object**: `api.*` on the frontend, the external-API object (e.g. `tvmaze.*`) on the server.
-- **Stores directly**, for **global data only**: `import { store } from '~/entities/store'`, then `store.dispatch(…)` / `store.getState()` (see `sa-entities.md`). No redux-thunk, redux-saga or other middlemen. Everything else is returned to the presenter.
+- The **API object**: `api.*` on the frontend, the external API's object on the server.
+- **Stores directly**, for **global data only**: `import { store } from '~/entities/store'`, then `store.dispatch(…)` / `store.getState()` (see `sa-entities.md`). No thunks, sagas or other middlemen. Everything else is returned to the presenter.
 - Other tasks, pure helpers, `~types/*` types.
 - An `AbortSignal` parameter when the work can be cancelled. Pass it to the API method and to `failure(error, signal)`.
 
 ## What a task never does
 
-- **No React**: no hooks, no JSX, no `react`/`react-dom`/`react-redux` imports. A task would survive moving to another UI library.
-- **No UI library**: no `@mantine/*`. **Toasts, navigation, focus** depend on the environment, so they belong to the presenter. The task returns what happened and the presenter decides how to show it.
+- **No React**: no hooks, no JSX, no `react`/`react-dom`/store-binding imports. A task would survive moving to another UI library.
+- **No UI library**: no imports of its components, hooks or toasts. **Toasts, navigation, focus** depend on the environment, so they belong to the presenter. The task returns what happened and the presenter decides how to show it.
 - **No UI state**: loading/disabled flags stay local in the presenter (`useState`). You can `await` a task, so the presenter knows when it finished.
-- **No transport**: no `fetch`, no `callApi`/`requestTvmaze`. Only the API object (and `HttpError` from it).
+- **No transport**: no `fetch`, no `callApi` or another transport. Only the API object (and `HttpError` from it).
 - **No navigation**: no `react-router`. A task returns what happened; the presenter navigates (see `sa-routing.md`).
 - **No imports from display**: no presenters or hooks (`use*`), no Views, nothing from a component's `logic/` — display depends on tasks, not the other way round (see `sa-dependencies.md`). A task that needs a value from the presenter gets it as a parameter.
 
-ESLint (`simple-architecture/tasks`, `server-tasks`, `deps-tasks`, `deps-server-tasks`): React/Mantine imports, display modules, `fetch`, the transports and `function` exports are errors in tasks folders.
+ESLint (`simple-architecture/tasks`, `server-tasks`, `deps-tasks`, `deps-server-tasks`): React and UI-library imports, display modules, `fetch`, the transports and `function` exports are errors in tasks folders.
 
 ## Bad
 
@@ -139,7 +139,7 @@ export function addToCart(id) { … }                                // function
 export const cartItem = async (id) => { … };                       // noun name
 try { await api.cart.add(id); } catch (e) { console.error(e); }    // swallowed: the caller never learns it failed
 await callApi(`/api/cart/${id}`, { method: 'POST' });              // transport instead of the API object
-catch (error) { notifications.show(…); }                               // UI inside the task
+catch (error) { showToast(…); }                                    // UI inside the task
 ```
 
 ## Module state

@@ -62,7 +62,7 @@ Hooks stay in `logic/`, pure functions go to `logic/utils/`: opening a component
 
 - **The owner.** The presenter and hooks of the component use its `logic/utils/`; a task uses the helpers next to it.
 - **A task never imports a component's `logic/utils/`**: display depends on tasks, not the other way round (ESLint `deps-tasks`). When a presenter and a task need the same helper, move it down into `lib/`.
-- **A util depends only on types, other utils and lib functions.** No React, Mantine, router, stores, `~/api/*`, tasks, `~/lib/storage`, hooks or Views (ESLint `deps-utils`). A type from a store (`import type { Status }`) is fine: it describes the data, it doesn't read it.
+- **A util depends only on types, other utils and lib functions.** No React, UI library, router, stores, `~/api/*`, tasks, `~/lib/storage`, hooks or Views (ESLint `deps-utils`). A type from a store (`import type { Status }`) is fine: it describes the data, it doesn't read it.
 
 ## Bad
 

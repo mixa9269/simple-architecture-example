@@ -48,9 +48,9 @@ ESLint: destructured component params and `usePresenter(anythingButProps)` are e
 - its own `./types` (`import type { Props } from './types'`)
 - its own `*.module.css`
 - child components (nested folders, or `components/` above in the tree via `~/`)
-- UI-library components (Mantine)
+- UI-library components
 
-Never in a View: tasks, the store (`useSelector`, `store`, `~/entities/*`), `api.*`, `react-redux`, `notifications`. They are reached through the presenter. ESLint `deps-view` (imports) and `simple-architecture/view-layer` (hook calls).
+Never in a View: tasks, the store (its hooks, `store`, `~/entities/*`), `api.*`, the store bindings, toasts. They are reached through the presenter. ESLint `deps-view` (imports) and `simple-architecture/view-layer` (hook calls).
 
 ## Good
 
