@@ -11,7 +11,7 @@ import {
 import { searchStore, type SearchStatus } from '../../entities/searchStore';
 import type { ResultsStatusVariant } from '../types';
 import { retrySearch } from '../../tasks/retrySearch';
-import { formatSummary } from './formatSummary';
+import { formatSummary } from './utils/formatSummary';
 import { useIsSlow } from './useIsSlow';
 
 function getVariant(

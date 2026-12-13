@@ -3,7 +3,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
 import { selectIsLoggedIn } from '~/entities/session/sessionSlice';
-import { getReturnPath } from './getReturnPath';
+import { getReturnPath } from './utils/getReturnPath';
 import { logIn } from './tasks/logIn';
 
 export function usePresenter() {

@@ -31,6 +31,7 @@ export const loadHomePageVideos = async (): Promise<TaskResult<Video[]>> => {
 - A task is an **arrow function**, usually `async`: `export const addToCart = async (productId: number) => {…}`.
 - **Named with a verb**: `loadProducts`, `addToCart`, `checkout`, `logout`. File name = function name.
 - **One task = one exported function.** When it outgrows 120 lines, it becomes a folder (`tasks/checkout/checkout.ts` + helpers), but from outside it is still one call. Helpers in a tasks folder are arrow functions too.
+- **Named helpers keep the task short**: build the request, call the API, normalize the answer — `const params = buildRequestParams(filters, page)`, `return success(normalizeItems(answer))`. Small single-use helpers stay in the task's file as non-exported arrows; when the file grows, they move into the task's folder, one file each. No `utils/` folder inside `tasks/` (`sa-utils.md`).
 - It calls servers through the **API object** inside `try`: `await api.cart.add(productId)` (see `sa-api-layer.md`).
 - In `catch` it **logs** the error (`console.error`) and **reports** it. It never swallows it: the caller must know the task failed.
 - It **returns a result**, `TaskResult<T>` from `~types/taskResult`: `{ ok: true, data }` or `{ ok: false, error }`. Build it with the helpers in `src/lib/taskResult.ts` (`server/src/lib/taskResult.ts` on the server):

@@ -1,4 +1,4 @@
-import { formatMeta } from '../../logic/formatMeta';
+import { formatMeta } from '../../utils/formatMeta';
 import type { Props } from '../types';
 
 export function usePresenter(props: Props) {

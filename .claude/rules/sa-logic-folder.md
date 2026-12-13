@@ -1,5 +1,5 @@
 ---
-description: Simple Architecture — a component's JS logic lives in its logic/ folder (presenter, hooks, helpers) with logic/tasks/ for its business logic
+description: Simple Architecture — a component's JS logic lives in its logic/ folder (presenter, hooks) with logic/utils/ for its pure helpers and logic/tasks/ for its business logic
 paths:
   - "src/**/*"
 ---
@@ -16,8 +16,10 @@ ProductCard/
   logic/                    # only if the component has logic
     usePresenter.ts         # Presenter: the bridge between the View and the tasks
     useQuantity.ts          # smaller hooks of the presenter
-    formatPrice.ts          # pure helpers
-    __tests__/              # tests of this folder: formatPrice.test.ts, usePresenter.test.ts
+    __tests__/              # tests of the hooks: usePresenter.test.ts
+    utils/                  # only if the component has pure helpers (see sa-utils.md)
+      formatPrice.ts        # one function per file, named after it
+      __tests__/            # formatPrice.test.ts
     tasks/                  # only if the component has tasks (business logic)
       addToCart.ts          # one task = one function
       checkout/             # a task that outgrew 120 lines: a folder, still one exported function
@@ -27,14 +29,15 @@ ProductCard/
 ```
 
 - No logic → no `logic/` folder (static components are plain JSX, see `sa-view-layer.md`).
-- No tasks → no `logic/tasks/`.
+- No tasks → no `logic/tasks/`. No helpers → no `logic/utils/`.
+- Hooks (`use*`) stay in `logic/`; pure functions go to `logic/utils/`, even single-use ones (`sa-utils.md`).
 - `types.ts` stays in the component folder: it describes the component (its `Props`), View and logic both use it.
 - `logic/` never contains components or CSS.
 
 ## Imports
 
 - The View imports its presenter as `./logic/usePresenter` (ESLint forbids `./usePresenter`).
-- Files in `logic/` import each other and `logic/tasks/` relatively (`./formatPrice`, `./tasks/addToCart`).
+- Files in `logic/` import each other and `logic/tasks/` relatively (`./utils/formatPrice`, `./tasks/addToCart`).
 - The component's own `types.ts` is one level up: `import type { Props } from '../types'`. Everything in the same branch is relative, shared code via `~/` (see `sa-imports.md`).
 
 ## Reusable tasks
@@ -48,5 +51,7 @@ ProductCard/
   usePresenter.ts           # presenter next to the View instead of logic/
   logic/ProductImage.tsx    # a component inside logic/
   logic/types.ts            # Props hidden in logic/
+  logic/utils.ts            # a dump of unrelated helpers: one function per file in logic/utils/
+  logic/formatPrice.ts      # a pure helper next to the hooks: logic/utils/formatPrice.ts
 src/tasks/addToCart.ts      # a single-use task in the global folder
 ```

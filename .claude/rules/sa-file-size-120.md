@@ -17,7 +17,7 @@ Never silence it with `eslint-disable max-lines` or by squeezing code onto fewer
 ## When a file approaches the limit
 
 1. **Presenter too big** → extract a concern into its own hook (`logic/useX.ts`) next to it.
-2. **Pure logic inside a hook** (formatting, mapping, deciding a status) → extract into a plain function file (`logic/formatPrice.ts`).
+2. **Pure logic inside a hook** (formatting, mapping, deciding a status) → extract into a plain function file (`logic/utils/formatPrice.ts`, see `sa-utils.md`).
 3. **Business logic inside a hook** (server calls, store writes) → extract a task (`logic/tasks/addToCart.ts`).
 4. **Task too big** → turn it into a folder (`tasks/checkout/checkout.ts` + helpers), still one exported function.
 5. **JSX too big** → extract a child component into a nested folder (see `sa-component-tree.md`).
@@ -28,4 +28,4 @@ Never silence it with `eslint-disable max-lines` or by squeezing code onto fewer
 ## Good / Bad
 
 - **Bad:** one `ProductPage.tsx` with markup, state, effects, requests and formatting inline — it grows past the limit and reads like one long scroll.
-- **Good:** the same page split by meaning — `ProductPage.tsx` (markup), `logic/usePresenter.ts` (wires things up), `logic/useCart.ts` (one concern), `logic/formatPrice.ts` (pure), `logic/tasks/addToCart.ts` (business). Each file says one thing, and its name says which.
+- **Good:** the same page split by meaning — `ProductPage.tsx` (markup), `logic/usePresenter.ts` (wires things up), `logic/useCart.ts` (one concern), `logic/utils/formatPrice.ts` (pure), `logic/tasks/addToCart.ts` (business). Each file says one thing, and its name says which.

@@ -70,6 +70,18 @@ const LIB_BANS = [
   banRegex(STORAGE, LOW),
 ];
 
+const UTIL = 'a util is a pure helper';
+const UTILS_PATHS = REACT_AND_UI(`${UTIL}; hooks belong to logic/`);
+const UTILS_PATTERNS = [
+  MANTINE(`${UTIL}, independent of the UI library`),
+  { ...banRegex(ENTITIES, `${UTIL}; its owner reads the store (a type is fine)`), allowTypeImports: true },
+  banRegex(API, `${UTIL}; server calls are tasks`),
+  banRegex(TASKS, `${UTIL}; its owner calls tasks`),
+  banRegex(STORAGE, `${UTIL}; tasks use the device storage`),
+  banRegex(HOOK, `${UTIL}; it must not depend on hooks`),
+  banRegex(VIEW, `${UTIL}; it must not depend on Views`),
+];
+
 export default [
   // View → only its presenter, child components, Mantine, own types/css.
   restrictImports('view', ['src/**/*.{jsx,tsx}'], {
@@ -97,13 +109,22 @@ export default [
 
   // Presenter (logic/, not logic/tasks/) → tasks, store selectors, lib; not Views, not the API.
   restrictImports('presenter', ['src/**/logic/**/*.{js,ts}'], {
-    ignores: ['src/**/tasks/**', ...TESTS],
+    ignores: ['src/**/tasks/**', 'src/**/utils/**', ...TESTS],
     patterns: [
       banRegex(API, 'a presenter calls tasks; only tasks call the API object'),
       banRegex(VIEW, 'a presenter serves its View; it does not import Views'),
       banRegex(STORAGE, 'a presenter calls tasks; only tasks use the device storage'),
     ],
   }),
+
+  // Utils (logic/utils/, Feature/utils/) → types, other utils, lib functions; pure helpers of their owner.
+  // The typescript-eslint version of the rule: a type of the store (`import type`) is allowed, its values are not.
+  {
+    ...restrictImports('utils', ['src/**/utils/**/*.ts'], {}),
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', { paths: UTILS_PATHS, patterns: UTILS_PATTERNS }],
+    },
+  },
 
   // Task → API object, store, lib, other tasks; never presenters, hooks, Views, React or Mantine.
   restrictImports('tasks', ['src/**/tasks/**/*.{js,ts}'], {

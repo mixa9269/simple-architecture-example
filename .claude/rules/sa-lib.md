@@ -11,7 +11,7 @@ The business needs the *result* of an integration — "is this flag on", the sav
 - a browser API: `localStorage`, timers, geolocation, window size, the clipboard;
 - an SDK or a service: maps, analytics, push notifications.
 
-Communication with our backend — requests and its live stream — stays in `src/api/` (`sa-api-layer.md`); a lib module may keep what a task received from there and give access to it. Small app-wide plumbing that integrates nothing (result builders, pure helpers) stays as single files at the top of `lib/`, without `core/` and `adapters/`.
+Communication with our backend — requests and its live stream — stays in `src/api/` (`sa-api-layer.md`); a lib module may keep what a task received from there and give access to it. Small app-wide plumbing that integrates nothing (result builders, a pure helper) stays as single files at the top of `lib/`, one purpose per file, without `core/` and `adapters/`.
 
 ## Structure
 
@@ -48,6 +48,10 @@ const search = useDebounce(submitQuery, SEARCH_DEBOUNCE_MS);
 export const useFeatureFlag = (name: FeatureFlagName): boolean =>
   useSyncExternalStore(subscribe, () => readFlag(name));
 ```
+
+## Utility modules
+
+A set of reusable helpers of **one domain** — dates (`formatPostedAt`, `formatEventDate`), prices, the device storage — is a lib module too, named after the domain (`src/lib/dates/`), entered through its `index.ts`. Its consumers call a few functions; the smaller functions they are built from are its internals. A `utils/` folder inside a lib module only when the module is big. Single-use helpers stay with their owner (`sa-utils.md`).
 
 ## Who uses it
 

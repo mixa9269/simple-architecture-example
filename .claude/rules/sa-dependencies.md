@@ -21,8 +21,10 @@ Example: A changes 10 times a month, B 5 times. No dependency → 15 files to to
 ```
 main.tsx → View → Presenter → Tasks → Store
                       └──────────────→ Store (read)
-           Tasks → api.* → callApi (transport)        everyone → lib/, ~types/
+           Tasks → api.* → callApi (transport)        everyone → lib/, utils, ~types/
 ```
+
+Utils (`sa-utils.md`) are not a layer: each layer has its own small pure helpers, and they depend on nothing above them.
 
 - **Display:** View (`*.tsx`), Presenter (`logic/`).
 - **Business logic:** Tasks (`tasks/`), Store (`src/entities/`).
@@ -40,6 +42,7 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 | Presenter `src/**/logic/**` | tasks, stores (`useSelector` / `useStore` + selectors), `lib/`, Mantine hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
 | Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, Mantine, `callApi`, `fetch` | `deps-tasks` |
 | Store `src/entities/**`, local `Feature/entities/**` | `@reduxjs/toolkit` / `zustand/vanilla`, `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, Mantine | `deps-entities` |
+| Utils `src/**/utils/**` | `~types/*`, own `types.ts`, other utils, lib functions, `import type` from a store | React, Mantine, `react-router`, values from any `entities/`, `~/api/*`, tasks, `~/lib/storage`, hooks (`use*`), Views | `deps-utils` |
 | API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
 | `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, Mantine | `deps-lib` |
 | lib module core `src/lib/*/core/**` | its own core files | the same + its `adapters/` | `deps-lib-core` |

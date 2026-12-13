@@ -37,7 +37,7 @@ export function usePresenter(props: Props) {
 
 ## Splitting
 
-When `usePresenter` grows, split it by meaning into separate hooks (`useProductsUrl.ts`, `useIsSlow.ts`) and plain functions (`formatPrice.ts`, `getStatus.ts`) in the same `logic/` folder. Business logic (talking to the server, changing global data) goes to tasks. `usePresenter` then reads like a table of contents: it calls tasks, keeps their data, and hands the View what it renders.
+When `usePresenter` grows, split it by meaning into separate hooks (`useProductsUrl.ts`, `useIsSlow.ts`) in the same `logic/` folder and plain functions in `logic/utils/` (`formatPrice.ts`, `getStatus.ts`, one per file). Pull out every conversion, calculation or search as a named util even when it is used once: the name replaces reading the body (`sa-utils.md`). Business logic (talking to the server, changing global data) goes to tasks. `usePresenter` then reads like a table of contents: it calls tasks, keeps their data, and hands the View what it renders.
 
 ```ts
 // CategoryChips/logic/usePresenter.ts — gets the data as props, returns ready-to-render values
@@ -153,5 +153,6 @@ A task is for a use case. A **trivial UI change** with no business meaning — o
 
 - Presenter exists only if the component has logic; it returns only what the View renders or calls.
 - One concern per hook/function file; name it after the concern.
+- Util-like code (convert, calculate, find) is a named function in `logic/utils/`, not inline.
 - Server calls and store writes with any rule go through tasks; toasts/navigation stay here.
 - Each file stays under 120 lines (see `sa-file-size-120.md`).

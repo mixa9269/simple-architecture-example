@@ -11,7 +11,7 @@ import {
 import { searchStore } from '../../entities/searchStore';
 import { resetSearch } from '../../tasks/resetSearch';
 import { startSearch } from '../../tasks/startSearch';
-import { getUrlState, readSearchUrl } from './searchUrl';
+import { getUrlState, readSearchUrl } from './utils/searchUrl';
 import { useSearchUrl } from './useSearchUrl';
 
 /**

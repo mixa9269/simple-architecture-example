@@ -5,7 +5,8 @@ import { useLocation, useNavigate } from 'react-router';
 import type { Props } from '../types';
 import { selectIsFavorite } from '~/entities/favorites/favoritesSlice';
 import { selectIsLoggedIn } from '~/entities/session/sessionSlice';
-import { getErrorToast, getToggleToast } from './getToggleToast';
+import { getErrorToast } from './utils/getErrorToast';
+import { getToggleToast } from './utils/getToggleToast';
 import { toggleFavorite } from './tasks/toggleFavorite';
 
 export function usePresenter(props: Props) {

@@ -15,7 +15,7 @@ The app has its own **backend** (`server/`, Express) with the same idea: thin ro
 **Dependencies point one way** — display depends on business logic, code that changes often on code that changes rarely, no cycles; neighbouring layers talk through contracts (see `sa-dependencies.md`):
 
 ```
-main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → callApi        all → lib/, ~types/
+main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → callApi        all → lib/, utils, ~types/
 ```
 
 ## Rules
@@ -33,6 +33,7 @@ main.tsx → View → Presenter → Tasks → Store        Tasks → api.* → c
 | The device storage through `storage.<kind>.<method>()`, the lib module `src/lib/storage/`: one adapter per kind of data, private keys, only tasks use it | `sa-storage.md` |
 | `lib/` = integration modules with anything third-party (browser APIs, SDKs): `lib/<module>/` entered via `index.ts`, framework-agnostic `core/`, `adapters/` fit it to the consumers (hooks allowed, `useSyncExternalStore` for browser-state subscriptions); adapters depend on core | `sa-lib.md` |
 | Backend: thin Express routes, tasks without `express`, entities as plain in-memory objects; data rules on the server, presentation on the client | `sa-backend.md` |
+| Utils: everything util-like (convert, transform, calculate, find) is a named function, even single-use; one verb-named function per file, never `utils.ts`; `logic/utils/` for a presenter, next to the task for a task, a lib module for a reusable domain set; no React, no side effects | `sa-utils.md` |
 | Max **120 lines** per file (ESLint `max-lines`), frontend and backend | `sa-file-size-120.md` |
 | Each component has its own folder (View, `types.ts` with `Props`, `*.module.css`, `logic/`); single-use children nest inside the parent; folders mirror the UI | `sa-component-tree.md` |
 | Imports by tree branch: relative inside the own branch (up and down), `~/` (= `src/` or `server/src/`) only for shared code, never into a sibling branch; the contract via `~types/` | `sa-imports.md` |
