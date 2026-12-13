@@ -41,6 +41,13 @@ Homework #4 (feature flags & the `lib/` abstraction):
 - **a new card design** behind `showCardRows`: wide rows with the poster on the left and the details on the right
 - **`lib/` modules** (core + adapters, entry via `index.ts`): `lib/featureFlags` (the flags received last + `useFeatureFlag` over `useSyncExternalStore`), `lib/storage` (the device storage, moved from `src/storage/`), `lib/timers` (the search debounce as `useDebounce`)
 
+Homework #5 (analytics & utils):
+
+- **an analytics module of our own** (`lib/analytics`): `track(name, props)` from presenters and tasks; events are typed in [`types/analytics.ts`](types/analytics.ts), batched (every 3 s, by 20, and when the tab is hidden, with `keepalive`) and sent again after a failure
+- **what is tracked**: page views, searches (the debounced input, results with counts, "nothing found", failures, retries, a search opened from the URL: a link, a reload, a return after login), genre and page changes, a show opened on TVmaze (cards, rows or favorites), favorites added/removed/failed, a guest's star click, opening the favorites, login/skip/logout and an expired session. Tasks track the outcomes of use cases, presenters the UI-only actions
+- **the admin page** `#/admin/analytics` (no link in the UI): the users with collected events, the **Anonymous** group first; a click opens the user's history (`#/admin/analytics/<email>`) — a timeline split by visit, in words ("Searched for “house”", "42 shows found", "Tried to add “Fargo” to favorites as a guest"). The admin pages are not tracked themselves
+- **utils** (lecture 5): pure helpers live in `logic/utils/`, one function per file; a helper shared by a subtree in its `utils/`; ESLint keeps React, the store and the API out of them
+
 Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications), Redux Toolkit, zustand, React Router, CSS Modules, Express, Vitest.
 
 ## API
@@ -54,9 +61,12 @@ Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications)
 | GET | `/api/feature-flags` | `{ flags }`: every flag with its value |
 | GET | `/api/feature-flags/:name/set?value=on\|off` | `{ flags }` after the change; 404 for an unknown flag, 400 for a bad value |
 | GET | `/api/events` | Server-Sent Events: `ServerMessage`s (`{ type: 'feature-flags', flags }`) at once and after every change |
+| POST | `/api/analytics/events` `{ events }` | `{ received }`; 400 for an empty batch (max 50) or a malformed event |
+| GET | `/api/analytics/users` | `{ users }`: the anonymous group first, then by last activity |
+| GET | `/api/analytics/users/:key/events` | `{ user, events }` oldest first; 404 for a user without events |
 | GET | `/api/health` | `{ ok: true }` |
 
-Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts). The data lives in the server's memory: a restart clears the cache, the users and the favorites (the app then asks to log in again) and resets the feature flags to their defaults.
+Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts) and [`types/analytics.ts`](types/analytics.ts). The data lives in the server's memory: a restart clears the cache, the users, the favorites (the app then asks to log in again) and the analytics (the newest 500 events per user are kept) and resets the feature flags to their defaults.
 
 ## Run
 

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router';
 import type { Props } from '../types';
 import { selectIsFavorite } from '~/entities/favorites/favoritesSlice';
 import { selectIsLoggedIn } from '~/entities/session/sessionSlice';
+import { track } from '~/lib/analytics';
 import { getErrorToast } from './utils/getErrorToast';
 import { getToggleToast } from './utils/getToggleToast';
 import { toggleFavorite } from './tasks/toggleFavorite';
@@ -19,6 +20,7 @@ export function usePresenter(props: Props) {
 
   // A guest is sent to the login page and comes back here after logging in.
   const goToLogIn = () => {
+    track('favorite_login_required', { showId: show.id, showName: show.name });
     notifications.show({ color: 'yellow', title: 'Log in first', message: 'Log in to add favorites' });
     navigate('/login', { state: { from: `${location.pathname}${location.search}` } });
   };

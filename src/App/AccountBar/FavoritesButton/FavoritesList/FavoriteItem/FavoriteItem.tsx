@@ -5,7 +5,7 @@ import styles from './styles.module.css';
 import type { Props } from './types';
 
 export function FavoriteItem(props: Props) {
-  const { show, name, url, imageUrl, meta } = usePresenter(props);
+  const { show, name, url, onOpenShow, imageUrl, meta } = usePresenter(props);
 
   return (
     <Group component="li" wrap="nowrap" gap="sm" className={styles.item}>
@@ -16,7 +16,15 @@ export function FavoriteItem(props: Props) {
       )}
 
       <div className={styles.text}>
-        <Anchor href={url} target="_blank" rel="noreferrer" c="inherit" fw={600} lineClamp={1}>
+        <Anchor
+          href={url}
+          onClick={onOpenShow}
+          target="_blank"
+          rel="noreferrer"
+          c="inherit"
+          fw={600}
+          lineClamp={1}
+        >
           {name}
         </Anchor>
         {meta && (

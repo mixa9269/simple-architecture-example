@@ -2,6 +2,7 @@ import type { User } from '~types/api';
 import { api } from '~/api/api';
 import { sessionStarted } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
+import { setAnalyticsUser, track } from '~/lib/analytics';
 import { failure, success, type TaskResult } from '~/lib/taskResult';
 import { storage } from '~/lib/storage';
 
@@ -14,8 +15,12 @@ export const logIn = async (email: string): Promise<TaskResult<User>> => {
     const { user } = await api.auth.login(email);
     storage.session.save(user.email);
     store.dispatch(sessionStarted(user));
+    setAnalyticsUser(user.email);
+    track('login_succeeded', {});
     return success(user);
   } catch (error) {
-    return failure(error);
+    const result = failure(error);
+    if (!result.ok) track('login_failed', { error: result.error });
+    return result;
   }
 };

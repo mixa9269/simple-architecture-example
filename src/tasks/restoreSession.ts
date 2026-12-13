@@ -1,5 +1,6 @@
 import { sessionStarted } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
+import { setAnalyticsUser } from '~/lib/analytics';
 import { success, type TaskResult } from '~/lib/taskResult';
 import { storage } from '~/lib/storage';
 
@@ -10,5 +11,6 @@ import { storage } from '~/lib/storage';
 export const restoreSession = (): TaskResult<string | null> => {
   const email = storage.session.read();
   if (email) store.dispatch(sessionStarted({ email }));
+  setAnalyticsUser(email);
   return success(email);
 };

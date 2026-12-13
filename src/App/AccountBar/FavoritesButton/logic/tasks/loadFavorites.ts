@@ -19,7 +19,7 @@ export const loadFavorites = async (signal: AbortSignal): Promise<TaskResult<nul
     return success(null);
   } catch (error) {
     if (error instanceof HttpError && error.status === 401) {
-      logOut();
+      logOut({ reason: 'expired' });
       return failure(new Error('Please log in again'), signal);
     }
     return failure(error, signal);

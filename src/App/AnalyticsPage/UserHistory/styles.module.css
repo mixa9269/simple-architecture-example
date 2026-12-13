@@ -1,0 +1,8 @@
+.panel {
+  background-color: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+}
+
+.title {
+  overflow-wrap: anywhere;
+}

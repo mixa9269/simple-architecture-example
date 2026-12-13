@@ -35,7 +35,7 @@ describe('session tasks', () => {
     setSession('ann@mail.com');
     setFavorites([makeShow()]);
 
-    logOut();
+    logOut({ reason: 'user' });
 
     expect(selectUserEmail(store.getState())).toBeNull();
     expect(store.getState().favorites.shows).toEqual([]);

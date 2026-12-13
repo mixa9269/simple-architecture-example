@@ -1,0 +1,16 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) 1fr;
+  gap: var(--mantine-spacing-lg);
+  align-items: start;
+}
+
+.hint {
+  padding: var(--mantine-spacing-md);
+}
+
+@media (max-width: 48em) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

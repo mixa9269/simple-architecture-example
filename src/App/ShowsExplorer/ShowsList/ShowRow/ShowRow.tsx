@@ -6,7 +6,7 @@ import type { Props } from './types';
 
 /** The row design of a show (feature flag `showCardRows`): poster on the left, details on the right. */
 export function ShowRow(props: Props) {
-  const { show, name, url, imageUrl, meta, genres, summary } = usePresenter(props);
+  const { show, name, url, onOpenShow, imageUrl, meta, genres, summary } = usePresenter(props);
 
   return (
     <Card component="article" padding={0} radius="lg" className={styles.row}>
@@ -21,7 +21,14 @@ export function ShowRow(props: Props) {
       <div className={styles.body}>
         <Group justify="space-between" wrap="nowrap" gap="xs">
           <Title order={3} size="h4" lineClamp={1}>
-            <Anchor href={url} target="_blank" rel="noreferrer" c="inherit" underline="hover">
+            <Anchor
+              href={url}
+              onClick={onOpenShow}
+              target="_blank"
+              rel="noreferrer"
+              c="inherit"
+              underline="hover"
+            >
               {name}
             </Anchor>
           </Title>

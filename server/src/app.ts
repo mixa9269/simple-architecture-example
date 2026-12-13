@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { analyticsRoutes } from '~/routes/analyticsRoutes';
 import { authRoutes } from '~/routes/authRoutes';
 import { eventsRoutes } from '~/routes/eventsRoutes';
 import { favoritesRoutes } from '~/routes/favoritesRoutes';
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api/favorites', favoritesRoutes);
   app.use('/api/feature-flags', featureFlagsRoutes);
   app.use('/api/events', eventsRoutes);
+  app.use('/api/analytics', analyticsRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

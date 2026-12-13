@@ -1,5 +1,6 @@
 import type { ShowsPage } from '~types/api';
 import { api } from '~/api/api';
+import { track } from '~/lib/analytics';
 import { searchStore, type SearchParams } from '../entities/searchStore';
 import { failure, success, type TaskResult } from '~/lib/taskResult';
 import { replaceRequest } from './searchRequest';
@@ -17,11 +18,19 @@ export const searchShows = async (params: SearchParams): Promise<TaskResult<Show
     const page = await api.shows.search(params, signal);
     if (signal.aborted) return success(null);
     searchStore.setState({ page, error: null, isFetching: false });
+    track('search_completed', {
+      query: params.query,
+      genre: page.genre,
+      page: page.page,
+      total: page.total,
+      shown: page.filteredTotal,
+    });
     return success(page);
   } catch (error) {
     const result = failure(error, signal);
     if (!signal.aborted && !result.ok) {
       searchStore.setState({ page: null, error: result.error, isFetching: false });
+      track('search_failed', { query: params.query, error: result.error });
     }
     return result;
   }

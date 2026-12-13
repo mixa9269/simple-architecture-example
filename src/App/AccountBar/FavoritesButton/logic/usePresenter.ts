@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { selectFavoritesCount } from '~/entities/favorites/favoritesSlice';
+import { track } from '~/lib/analytics';
 import { loadFavorites } from './tasks/loadFavorites';
 
 export function usePresenter() {
@@ -22,7 +23,10 @@ export function usePresenter() {
     count,
     label: `Favorites: ${count} ${count === 1 ? 'show' : 'shows'}`,
     opened,
-    onOpen: open,
+    onOpen: () => {
+      track('favorites_opened', { count });
+      open();
+    },
     onClose: close,
   };
 }
