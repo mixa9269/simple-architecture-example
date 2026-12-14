@@ -1,4 +1,4 @@
-// Simple Architecture — direction of dependencies (flat config), see .claude/rules/sa-dependencies.md.
+// Simple Architecture — direction of dependencies (flat config), see .claude/rules/sa/sa-dependencies.md.
 // One `no-restricted-imports` config per layer: in flat config the last matching config replaces the
 // options of earlier ones, so every layer repeats the shared bans (`restrictImports` adds them).
 // Layers here have disjoint `files`; the base `simple-architecture/imports` covers everything else.
@@ -6,7 +6,7 @@
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import importX from 'eslint-plugin-import-x';
 
-const DEPS = 'see .claude/rules/sa-dependencies.md';
+const DEPS = 'see .claude/rules/sa/sa-dependencies.md';
 const TESTS = ['**/*.test.{js,ts,tsx}', '**/*TestUtils.{js,ts}'];
 
 const REACT_HOOKS = [
@@ -70,6 +70,18 @@ const LIB_BANS = [
   banRegex(STORAGE, LOW),
 ];
 
+const UTIL = 'a util is a pure helper';
+const UTILS_PATHS = REACT_AND_UI(`${UTIL}; hooks belong to logic/`);
+const UTILS_PATTERNS = [
+  MANTINE(`${UTIL}, independent of the UI library`),
+  { ...banRegex(ENTITIES, `${UTIL}; its owner reads the store (a type is fine)`), allowTypeImports: true },
+  banRegex(API, `${UTIL}; server calls are tasks`),
+  banRegex(TASKS, `${UTIL}; its owner calls tasks`),
+  banRegex(STORAGE, `${UTIL}; tasks use the device storage`),
+  banRegex(HOOK, `${UTIL}; it must not depend on hooks`),
+  banRegex(VIEW, `${UTIL}; it must not depend on Views`),
+];
+
 export default [
   // View → only its presenter, child components, Mantine, own types/css.
   restrictImports('view', ['src/**/*.{jsx,tsx}'], {
@@ -78,7 +90,7 @@ export default [
       {
         name: 'react',
         importNames: REACT_HOOKS,
-        message: `Simple Architecture: React hooks are not allowed in a View — move logic to usePresenter (see .claude/rules/sa-view-layer.md).`,
+        message: `Simple Architecture: React hooks are not allowed in a View — move logic to usePresenter (see .claude/rules/sa/sa-view-layer.md).`,
       },
       banPath('react-redux', 'a View gets everything from its presenter, not from the store'),
     ],
@@ -86,7 +98,7 @@ export default [
       {
         regex: '^\\./usePresenter$',
         message:
-          "Simple Architecture: the presenter lives in logic/ — import it from './logic/usePresenter' (see .claude/rules/sa-logic-folder.md).",
+          "Simple Architecture: the presenter lives in logic/ — import it from './logic/usePresenter' (see .claude/rules/sa/sa-logic-folder.md).",
       },
       banRegex(ENTITIES, 'a View gets everything from its presenter, not from the store'),
       banRegex(API, 'a View never calls the server; its presenter calls a task'),
@@ -97,13 +109,22 @@ export default [
 
   // Presenter (logic/, not logic/tasks/) → tasks, store selectors, lib; not Views, not the API.
   restrictImports('presenter', ['src/**/logic/**/*.{js,ts}'], {
-    ignores: ['src/**/tasks/**', ...TESTS],
+    ignores: ['src/**/tasks/**', 'src/**/utils/**', ...TESTS],
     patterns: [
       banRegex(API, 'a presenter calls tasks; only tasks call the API object'),
       banRegex(VIEW, 'a presenter serves its View; it does not import Views'),
       banRegex(STORAGE, 'a presenter calls tasks; only tasks use the device storage'),
     ],
   }),
+
+  // Utils (logic/utils/, Feature/utils/) → types, other utils, lib functions; pure helpers of their owner.
+  // The typescript-eslint version of the rule: a type of the store (`import type`) is allowed, its values are not.
+  {
+    ...restrictImports('utils', ['src/**/utils/**/*.ts'], {}),
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', { paths: UTILS_PATHS, patterns: UTILS_PATTERNS }],
+    },
+  },
 
   // Task → API object, store, lib, other tasks; never presenters, hooks, Views, React or Mantine.
   restrictImports('tasks', ['src/**/tasks/**/*.{js,ts}'], {
@@ -137,7 +158,7 @@ export default [
     patterns: [banRegex(APP, LOW), banRegex(ENTITIES, LOW), banRegex(TASKS, LOW)],
   }),
 
-  // lib/ and types/ → nothing app-specific (see .claude/rules/sa-lib.md).
+  // lib/ and types/ → nothing app-specific (see .claude/rules/sa/sa-lib.md).
   // Plumbing files, a module's index and types/: no React.
   restrictImports('lib', ['src/lib/*.{js,ts}', 'src/lib/*/index.{js,ts}', 'types/**/*.ts'], {
     paths: REACT_AND_UI(LOW),
@@ -167,7 +188,7 @@ export default [
         name: '~/tvmaze/requestTvmaze',
         importNames: ['requestTvmaze'],
         message:
-          'Simple Architecture: tasks call the API object — `await tvmaze.shows.get(id)` (see .claude/rules/sa-api-layer.md).',
+          'Simple Architecture: tasks call the API object — `await tvmaze.shows.get(id)` (see .claude/rules/sa/sa-api-layer.md).',
       },
     ],
     patterns: [banRegex('^~/routes/', 'routes call tasks, not the other way round')],

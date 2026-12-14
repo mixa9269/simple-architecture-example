@@ -17,7 +17,7 @@ export function usePresenter() {
     onLogIn: () =>
       navigate('/login', { state: { from: `${location.pathname}${location.search}` } }),
     onLogOut: () => {
-      logOut();
+      logOut({ reason: 'user' });
       notifications.show({ color: 'gray', title: 'Logged out', message: `See you, ${email}` });
     },
   };

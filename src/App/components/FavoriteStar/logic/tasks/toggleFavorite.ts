@@ -3,6 +3,7 @@ import { api, HttpError } from '~/api/api';
 import { favoritesReceived, selectFavorites } from '~/entities/favorites/favoritesSlice';
 import { selectUserEmail } from '~/entities/session/sessionSlice';
 import { store } from '~/entities/store';
+import { track } from '~/lib/analytics';
 import { failure, success, type TaskResult } from '~/lib/taskResult';
 import { logOut } from '~/tasks/logOut';
 import { toggleInList } from './toggleInList';
@@ -29,13 +30,17 @@ export const toggleFavorite = async (show: Show): Promise<TaskResult<ToggleResul
   try {
     const answer = await api.favorites.toggle(user, show.id);
     store.dispatch(favoritesReceived(answer.favorites));
+    const event = answer.isFavorite ? 'favorite_added' : 'favorite_removed';
+    track(event, { showId: show.id, showName: show.name });
     return success({ show: answer.show, isFavorite: answer.isFavorite });
   } catch (error) {
     if (error instanceof HttpError && error.status === 401) {
-      logOut();
+      logOut({ reason: 'expired' });
       return failure(new Error('Please log in again'));
     }
     flip(show);
-    return failure(error);
+    const result = failure(error);
+    if (!result.ok) track('favorite_failed', { showId: show.id, showName: show.name, error: result.error });
+    return result;
   }
 };

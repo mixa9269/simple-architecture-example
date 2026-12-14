@@ -1,4 +1,4 @@
-// Simple Architecture — import paths by tree branch (see .claude/rules/sa-imports.md):
+// Simple Architecture — import paths by tree branch (see .claude/rules/sa/sa-imports.md):
 // inside the own branch a relative path; shared code via '~/'; never a sibling branch;
 // a lib module (src/lib/<m>/) only through its index.
 import path from 'node:path';

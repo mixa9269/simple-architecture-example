@@ -3,7 +3,8 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
 import { selectIsLoggedIn } from '~/entities/session/sessionSlice';
-import { getReturnPath } from './getReturnPath';
+import { track } from '~/lib/analytics';
+import { getReturnPath } from './utils/getReturnPath';
 import { logIn } from './tasks/logIn';
 
 export function usePresenter() {
@@ -38,6 +39,9 @@ export function usePresenter() {
     onEmailChange: (event: ChangeEvent<HTMLInputElement>) => setEmail(event.currentTarget.value),
     onSubmit,
     // Stay a guest: back to the page that sent the user here (with its search), or home.
-    onSkip: () => navigate(returnPath, { replace: true }),
+    onSkip: () => {
+      track('login_skipped', {});
+      navigate(returnPath, { replace: true });
+    },
   };
 }

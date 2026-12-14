@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectFavorites } from '~/entities/favorites/favoritesSlice';
-import { keepUnstarred } from './keepUnstarred';
+import { keepUnstarred } from './utils/keepUnstarred';
 
 export function usePresenter() {
   const current = useSelector(selectFavorites);

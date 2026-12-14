@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { buildSearchUrl, type SearchUrlState } from './searchUrl';
+import { buildSearchUrl, type SearchUrlState } from './utils/searchUrl';
 
 /**
  * Keeps the URL (through the router) in sync with the settled search; null = keep the URL as is.

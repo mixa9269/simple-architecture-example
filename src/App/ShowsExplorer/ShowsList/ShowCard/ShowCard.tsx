@@ -5,7 +5,7 @@ import styles from './styles.module.css';
 import type { Props } from './types';
 
 export function ShowCard(props: Props) {
-  const { show, name, url, imageUrl, meta, genres, summary } = usePresenter(props);
+  const { show, name, url, onOpenShow, imageUrl, meta, genres, summary } = usePresenter(props);
 
   return (
     <Card component="article" padding="md" radius="lg" className={styles.card}>
@@ -19,7 +19,14 @@ export function ShowCard(props: Props) {
 
       <Group justify="space-between" wrap="nowrap" gap="xs" mt="md">
         <Title order={3} size="h4" lineClamp={1}>
-          <Anchor href={url} target="_blank" rel="noreferrer" c="inherit" underline="hover">
+          <Anchor
+            href={url}
+            onClick={onOpenShow}
+            target="_blank"
+            rel="noreferrer"
+            c="inherit"
+            underline="hover"
+          >
             {name}
           </Anchor>
         </Title>

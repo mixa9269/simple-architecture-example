@@ -1,0 +1,17 @@
+.panel {
+  background-color: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+}
+
+.user {
+  border-radius: var(--mantine-radius-md);
+  overflow-wrap: anywhere;
+}
+
+/* The guests' group: set apart from the real users below it. */
+.anonymous {
+  composes: user;
+  font-style: italic;
+  margin-bottom: var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--app-card-border);
+}

@@ -24,6 +24,8 @@ interface CallOptions {
   user?: string;
   /** JSON body of a POST. */
   body?: unknown;
+  /** Let the request outlive the page (a last batch sent while the tab closes). */
+  keepalive?: boolean;
 }
 
 const readError = async (response: Response): Promise<string> => {
@@ -36,13 +38,14 @@ const readError = async (response: Response): Promise<string> => {
   return `Server responded with status ${response.status}`;
 };
 
-const toRequest = ({ method, signal, user, body }: CallOptions): RequestInit => {
+const toRequest = ({ method, signal, user, body, keepalive }: CallOptions): RequestInit => {
   const headers: Record<string, string> = {};
   if (user) headers['X-User-Email'] = user;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   return {
     method,
     signal,
+    ...(keepalive && { keepalive }),
     ...(Object.keys(headers).length > 0 && { headers }),
     ...(body !== undefined && { body: JSON.stringify(body) }),
   };

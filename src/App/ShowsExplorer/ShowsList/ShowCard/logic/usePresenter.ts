@@ -1,4 +1,5 @@
-import { formatMeta } from '../../logic/formatMeta';
+import { formatMeta } from '../../utils/formatMeta';
+import { track } from '~/lib/analytics';
 import type { Props } from '../types';
 
 export function usePresenter(props: Props) {
@@ -8,6 +9,8 @@ export function usePresenter(props: Props) {
     show,
     name: show.name,
     url: show.url,
+    // A click through to TVmaze: the strongest sign of interest, by design (cards or rows).
+    onOpenShow: () => track('show_opened', { showId: show.id, showName: show.name, from: 'cards' }),
     imageUrl: show.imageUrl,
     meta: formatMeta(show.year, show.rating),
     genres: show.genres,

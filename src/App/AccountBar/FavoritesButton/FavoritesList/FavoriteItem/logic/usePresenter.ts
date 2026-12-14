@@ -1,3 +1,4 @@
+import { track } from '~/lib/analytics';
 import type { Props } from '../types';
 
 export function usePresenter(props: Props) {
@@ -7,6 +8,7 @@ export function usePresenter(props: Props) {
     show,
     name: show.name,
     url: show.url,
+    onOpenShow: () => track('show_opened', { showId: show.id, showName: show.name, from: 'favorites' }),
     imageUrl: show.imageUrl,
     meta: [show.year, show.genres.join(', ')].filter(Boolean).join(' · '),
   };

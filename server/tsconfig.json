@@ -12,7 +12,7 @@
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Imports outside the own folder: ~/ = server/src/, ~types/ = types/ (.claude/rules/sa-backend.md) */
+    /* Imports outside the own folder: ~/ = server/src/, ~types/ = types/ (.claude/rules/sa/sa-backend.md) */
     "paths": { "~/*": ["./src/*"], "~types/*": ["../types/*"] },
 
     /* Linting */

@@ -2,7 +2,7 @@
 // Usage in eslint.config.js:
 //   import simpleArchitecture from './eslint/simple-architecture.js';
 //   export default [...otherConfigs, ...simpleArchitecture];
-// Rules: .claude/rules/sa-file-size-120.md, sa-view-layer.md, sa-presenter-layer.md, sa-imports.md,
+// Rules: .claude/rules/sa/sa-file-size-120.md, sa-view-layer.md, sa-presenter-layer.md, sa-imports.md,
 //        sa-logic-folder.md, sa-tasks-layer.md, sa-backend.md, sa-dependencies.md
 // Import boundaries between layers and the no-cycle check: ./simple-architecture-dependencies.js
 
@@ -10,16 +10,16 @@ import { importPathsPlugin } from './importPathsRule.js';
 import dependencies from './simple-architecture-dependencies.js';
 
 const VIEW_HINT =
-  'Simple Architecture: move logic to usePresenter (see .claude/rules/sa-view-layer.md).';
+  'Simple Architecture: move logic to usePresenter (see .claude/rules/sa/sa-view-layer.md).';
 
 const PROPS_HINT =
-  'Simple Architecture: take props whole as `props: Props` and pass them on as usePresenter(props) (see .claude/rules/sa-presenter-layer.md).';
+  'Simple Architecture: take props whole as `props: Props` and pass them on as usePresenter(props) (see .claude/rules/sa/sa-presenter-layer.md).';
 
 const API_HINT =
-  'Simple Architecture: tasks call the API object — `await api.shows.search(…)` / `await tvmaze.shows.get(id)` (see .claude/rules/sa-api-layer.md).';
+  'Simple Architecture: tasks call the API object — `await api.shows.search(…)` / `await tvmaze.shows.get(id)` (see .claude/rules/sa/sa-api-layer.md).';
 
 const ARROW_HINT =
-  'Simple Architecture: tasks and API methods are arrow functions — `export const name = async (…) => {…}` (see .claude/rules/sa-tasks-layer.md).';
+  'Simple Architecture: tasks and API methods are arrow functions — `export const name = async (…) => {…}` (see .claude/rules/sa/sa-tasks-layer.md).';
 
 const NO_FETCH = ['error', { name: 'fetch', message: API_HINT }];
 
