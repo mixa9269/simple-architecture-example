@@ -28,34 +28,64 @@ export const createEventQueue = <T>(options: EventQueueOptions): EventQueue<T> =
   let timer: ReturnType<typeof setTimeout> | undefined;
   let isSending = false;
 
+  const keepNewest = (list: T[]) => list.slice(-options.maxItems);
+  const isFull = () => items.length >= options.batchSize;
+  const canSend = () => send !== null && !isSending && items.length > 0;
+
+  const cancelTimer = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+
   const schedule = () => {
     if (!send || timer !== undefined || items.length === 0) return;
     timer = setTimeout(flush, options.delayMs);
   };
 
-  const flush = () => {
-    clearTimeout(timer);
-    timer = undefined;
-    if (!send || isSending || items.length === 0) return;
+  const takeBatch = () => {
     const batch = items.slice(0, options.batchSize);
     items = items.slice(batch.length);
+    return batch;
+  };
+
+  const putBack = (batch: T[]) => {
+    items = keepNewest([...batch, ...items]);
+  };
+
+  /** A rejected send is a failed one: the batch comes back to the queue. */
+  const trySend = async (batch: T[]) => {
+    try {
+      return send ? await send(batch) : false;
+    } catch {
+      return false;
+    }
+  };
+
+  /** A full batch goes at once, otherwise it waits for the timer. */
+  const sendOrWait = () => {
+    if (isFull()) void flush();
+    else schedule();
+  };
+
+  const flush = async () => {
+    cancelTimer();
+    if (!canSend()) return;
+    const batch = takeBatch();
     isSending = true;
-    send(batch)
-      .catch(() => false)
-      .then((ok) => {
-        isSending = false;
-        if (!ok) items = [...batch, ...items].slice(-options.maxItems);
-        // More waiting: a full batch goes at once, a failed one waits for the next tick.
-        if (ok && items.length >= options.batchSize) flush();
-        else schedule();
-      });
+    const ok = await trySend(batch);
+    isSending = false;
+    if (ok) {
+      sendOrWait();
+    } else {
+      putBack(batch);
+      schedule(); // after a failure, wait for the next tick even if the queue is full
+    }
   };
 
   return {
     push: (item) => {
-      items = [...items, item].slice(-options.maxItems);
-      if (send && items.length >= options.batchSize) flush();
-      else schedule();
+      items = keepNewest([...items, item]);
+      sendOrWait();
     },
     start: (nextSend) => {
       send = nextSend;
@@ -63,8 +93,7 @@ export const createEventQueue = <T>(options: EventQueueOptions): EventQueue<T> =
     },
     flush,
     reset: () => {
-      clearTimeout(timer);
-      timer = undefined;
+      cancelTimer();
       items = [];
       send = null;
       isSending = false;
