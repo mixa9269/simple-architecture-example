@@ -3,6 +3,7 @@ description: Simple Architecture — the Router (VIPER's R) is not a layer: page
 paths:
   - "src/main.tsx"
   - "src/App/**"
+  - "src/routes/**"
 ---
 
 # Routing: the R of VIPER
@@ -12,15 +13,19 @@ Navigation is not business logic: "log out" means the same on the web and in a m
 ## Pages
 
 - `react-router`, set up once in `src/main.tsx` (the composition root): `<SomeRouter><App /></SomeRouter>`. Which router (browser or hash history) is a hosting choice of the project.
-- `App.tsx` is layout + `<Routes>` only. Every page is a route component under `App/` with the usual folder (`LoginPage/LoginPage.tsx`, `logic/`, `types.ts`, …); a catch-all `*` route redirects home.
+- **Every page is a folder in `src/routes/`** (`routes/LoginPage/LoginPage.tsx`, `logic/`, `types.ts`, …), the root of its own component tree (`sa-root-folders.md`).
+- **A routes component inside `App/`** (`App/AppRoutes/`) lists the `<Route>`s; it is the only importer of pages. `App.tsx` stays layout. A catch-all `*` route redirects home.
 
 ```tsx
+// App/AppRoutes/AppRoutes.tsx
 <Routes>
   <Route path="/" element={<Shop />} />
   <Route path="/login" element={<LoginPage />} />
   <Route path="*" element={<Navigate to="/" replace />} />
 </Routes>
 ```
+
+**Devices**: a page that differs on mobile picks its desktop or responsive version inside its route; when many pages differ, `App/` gets one routes component per device (`sa-root-folders.md`, "Adapting to devices").
 
 ## Who may use what
 

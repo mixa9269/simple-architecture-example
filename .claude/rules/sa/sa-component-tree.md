@@ -26,6 +26,8 @@ ProductCard/
 
 A component used in **only one place** lives **inside the folder of the component that uses it**. Nesting depth is unlimited — the folder tree should mirror what the user sees on screen, so you can find any component by walking the UI.
 
+The tree starts at `App/` (the shell mounted once) and at **every page in `src/routes/`**: a page is found by opening `routes/`, and everything only it uses nests inside it (see `sa-root-folders.md`).
+
 Import with the duplicated name: `import { ProductCard } from './ProductCard/ProductCard';` (no `index.tsx` files). Inside the branch imports are relative, shared code goes through `~/`, sibling branches are never imported (see `sa-imports.md`).
 
 ## Styles
@@ -37,37 +39,41 @@ Import with the duplicated name: `import { ProductCard } from './ProductCard/Pro
 ## Good
 
 ```
-App/
-  App.tsx                 # static layout — no logic/
-  styles.module.css
-  CartButton/             # header button
-    CartButton.tsx
-    logic/
-      usePresenter.ts
-      tasks/loadCart.ts
-    CartList/             # used only by CartButton → lives inside it
-  Shop/
-    Shop.tsx              # layout: passes props down
-    types.ts              # types shared by the subtree
-    logic/
-      usePresenter.ts     # owns the screen's state, builds the children's props
-      tasks/loadProducts.ts
-    SearchField/
-      SearchField.tsx
-      types.ts            # Props: value, onChange
-      styles.module.css
-      logic/usePresenter.ts
-    ProductList/
-      ProductList.tsx
-      types.ts
-      logic/usePresenter.ts
-      ProductCard/
-        ProductCard.tsx
+src/
+  App/
+    App.tsx                 # static layout — no logic/
+    styles.module.css
+    AppRoutes/
+      AppRoutes.tsx         # the list of routes
+    CartButton/             # header button, mounted once by App
+      CartButton.tsx
+      logic/
+        usePresenter.ts
+        tasks/loadCart.ts
+      CartList/             # used only by CartButton → lives inside it
+  routes/
+    Shop/                   # a page: the root of its own tree
+      Shop.tsx              # layout: passes props down
+      types.ts              # types shared by the subtree
+      logic/
+        usePresenter.ts     # owns the screen's state, builds the children's props
+        tasks/loadProducts.ts
+      SearchField/
+        SearchField.tsx
+        types.ts            # Props: value, onChange
+        styles.module.css
+        logic/usePresenter.ts
+      ProductList/
+        ProductList.tsx
         types.ts
         logic/usePresenter.ts
-      ProductCardSkeleton/
-        ProductCardSkeleton.tsx   # no props, no logic
-        styles.module.css
+        ProductCard/
+          ProductCard.tsx
+          types.ts
+          logic/usePresenter.ts
+        ProductCardSkeleton/
+          ProductCardSkeleton.tsx   # no props, no logic
+          styles.module.css
 ```
 
 ## Bad

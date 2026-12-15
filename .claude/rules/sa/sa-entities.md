@@ -68,6 +68,7 @@ Shop/
 - **Presenters** read with a hook over the store and a selector. Selectors return primitives or references kept in the store (`state.page?.items ?? NO_ITEMS` with a module constant); a new object on every read re-renders forever.
 - **Each child owns its logic**: the field its debounce, the pagination its page change, the list what it renders. The parent is layout plus the feature's lifetime (start from the URL on mount, `reset…()` on unmount, URL sync).
 - The store file has no React, so tasks and tests use it directly; ESLint `deps-entities` covers `src/**/entities/**`.
+- **A feature or a flow** (`sa-root-folders.md`) keeps its own store inside it, behind plain functions — `addAlert()`, `getCurrentAlert()` for tasks, `useCurrentAlert()` for presenters — so its callers never see the store library (dependency inversion).
 - Only the feature's components read it — it is not global. The same idea works for UI state that distant components share (a header button opens a drawer rendered elsewhere): a tiny store of one concern, written by the presenters directly (`sa-presenter-layer.md`, "Writing the store directly").
 
 ## Shape

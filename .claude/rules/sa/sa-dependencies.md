@@ -41,12 +41,12 @@ If A imports B, B must not import A — not directly, and not through 5–6 othe
 | View `src/**/*.tsx` | own `./logic/usePresenter`, child components, `components/` above, the UI library, own `types.ts`, css | tasks, any `entities/`, `~/api/*`, `~/lib/storage`, the store bindings, React hooks | `deps-view` |
 | Presenter `src/**/logic/**` | tasks, stores (the store's hook + selectors), `lib/`, the UI library's hooks, types | Views (`Folder/Folder`), `~/api/*`, `~/lib/storage` | `deps-presenter` |
 | Task `src/**/tasks/**` | `~/api/api`, `lib/` (incl. `~/lib/storage`), stores, other tasks, types | presenters and hooks (`use*`), Views, a component's `logic/`, React, the UI library, `callApi`, `fetch` | `deps-tasks` |
-| Store `src/entities/**`, local `Feature/entities/**` | the store library (its framework-agnostic part), `~types/*`, `lib/`, other entity files | `~/App/*`, tasks, `~/api/*`, `~/lib/storage`, React, the UI library | `deps-entities` |
+| Store `src/entities/**`, local `Feature/entities/**` | the store library (its framework-agnostic part), `~types/*`, `lib/`, other entity files | app code (`~/App`, `~/routes`, `~/components`, `~/features`, …), tasks, `~/api/*`, `~/lib/storage`, React, the UI library | `deps-entities` |
 | Utils `src/**/utils/**` | `~types/*`, own `types.ts`, other utils, lib functions, `import type` from a store | React, the UI library, `react-router`, values from any `entities/`, `~/api/*`, tasks, `~/lib/storage`, hooks (`use*`), Views | `deps-utils` |
-| API `src/api/**` | `./callApi`, `~types/*` | `~/App/*`, entities, tasks, React | `deps-api` |
-| `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | `~/App/*`, entities, `~/api/*`, tasks, React, the UI library | `deps-lib` |
+| API `src/api/**` | `./callApi`, `~types/*` | app code (`~/App`, `~/routes`, `~/components`, `~/features`, …), entities, tasks, React | `deps-api` |
+| `src/lib/*.ts`, a lib module's `index.ts`, `types/**` | nothing app-specific | app code (`~/App`, `~/routes`, `~/components`, `~/features`, …), entities, `~/api/*`, tasks, React, the UI library | `deps-lib` |
 | lib module core `src/lib/*/core/**` | its own core files | the same + its `adapters/` | `deps-lib-core` |
-| lib module adapters `src/lib/*/adapters/**` | its core, React hooks | `~/App/*`, entities, `~/api/*`, tasks, the UI library, `react-router` | `deps-lib-adapters` |
+| lib module adapters `src/lib/*/adapters/**` | its core, React hooks | app code (`~/App`, `~/routes`, `~/components`, `~/features`, …), entities, `~/api/*`, tasks, the UI library, `react-router` | `deps-lib-adapters` |
 
 Backend (`server/src/`): `index → app → routes → tasks → entities / <externalApi> / lib`.
 

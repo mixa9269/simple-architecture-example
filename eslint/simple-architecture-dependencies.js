@@ -32,7 +32,8 @@ const banRegex = (regex, why) => ({
 const banPath = (name, why) => ({ name, message: `Simple Architecture: ${why} (${DEPS}).` });
 
 // Module patterns (import paths have no extension).
-const APP = '^~/App/';
+// App code (display): the entry, pages, shared components, features, flows, domain modules.
+const APP = '^~/(App|routes|components|features|flows|modules)/';
 const API = '^~/api/';
 const ENTITIES = '(^~/|/)entities/'; // the global store and local feature stores (Feature/entities/)
 const STORAGE = '^~/lib/storage'; // the device storage: a lib module only tasks use

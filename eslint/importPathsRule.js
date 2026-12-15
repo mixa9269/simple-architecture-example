@@ -1,39 +1,10 @@
 // Simple Architecture — import paths by tree branch (see .claude/rules/sa/sa-imports.md):
 // inside the own branch a relative path; shared code via '~/'; never a sibling branch;
-// a lib module (src/lib/<m>/) only through its index.
+// a lib module or a feature only through its index; a page only from App/.
 import path from 'node:path';
+import { branchOf, entryModuleOf, isPage, sharedRootOf, sideRoot, within } from './importPathsBranches.js';
 
 const posix = path.posix;
-const SHARED_SRC_DIRS = ['api', 'tasks', 'entities', 'lib', 'testUtils'];
-
-const within = (target, root) => target === root || target.startsWith(`${root}/`);
-
-/** The side's code root, which `~/` points to. */
-const sideRoot = (file) => (file.startsWith('server/') ? 'server/src' : 'src');
-
-/** The branch a file belongs to; a test in __tests__/ belongs to the folder it covers. */
-export function branchOf(file) {
-  const dir = posix.dirname(file).split('/').filter((part) => part !== '__tests__');
-  const take = (count) => dir.slice(0, Math.min(dir.length, count)).join('/');
-  if (dir[0] === 'server') return take(3); // server/src/<layer>
-  if (dir[1] !== 'App') return take(2); // src/<dir>
-  return dir[2] === 'components' ? take(4) : take(3); // src/App/components/<C>, src/App/<X>
-}
-
-/** The shared unit a target belongs to (imported with '~/' from other branches), or null. */
-export function sharedRootOf(target) {
-  const parts = target.split('/');
-  if (parts[0] === 'server') return parts.length > 2 ? parts.slice(0, 3).join('/') : null;
-  if (parts[1] === 'App') return parts[2] === 'components' ? parts.slice(0, 4).join('/') : null;
-  return SHARED_SRC_DIRS.includes(parts[1]) ? parts.slice(0, 2).join('/') : null;
-}
-
-/** The lib module (`src/lib/<m>`) a target lies deep inside, or null: such modules are entered via their index. */
-export function libModuleOf(target) {
-  const parts = target.split('/');
-  if (parts[0] !== 'src' || parts[1] !== 'lib' || parts.length < 4) return null;
-  return parts.length === 4 && parts[3] === 'index' ? null : parts.slice(0, 3).join('/');
-}
 
 const relativeSpec = (fromFile, target) => {
   const spec = posix.relative(posix.dirname(fromFile), target);
@@ -45,7 +16,8 @@ const MESSAGES = {
   useAlias: "'{{spec}}' is shared code: import it via '~/…'.",
   sibling:
     "'{{spec}}' belongs to a sibling branch: move it up to a shared folder (`components/`, `src/tasks/`, …) and import it via '~/…'.",
-  libEntry: "'{{spec}}' is inside the lib module '{{module}}': import it through the module's index ('~/{{entry}}').",
+  libEntry: "'{{spec}}' is inside the module '{{module}}': import it through the module's index ('~/{{entry}}').",
+  routeEntry: "'{{spec}}' is a page: only the routes component in App/ imports it; move shared code to a shared folder.",
 };
 
 export const importPathsRule = {
@@ -81,9 +53,11 @@ export const importPathsRule = {
           fix: fixed ? (fixer) => fixer.replaceText(source, `'${fixed}'`) : undefined,
         });
 
-      const libModule = libModuleOf(target);
-      if (libModule && !within(file, libModule)) {
-        report('libEntry', undefined, { module: libModule, entry: libModule.slice('src/'.length) });
+      const entryModule = entryModuleOf(target);
+      if (entryModule && !within(file, entryModule)) {
+        report('libEntry', undefined, { module: entryModule, entry: entryModule.slice('src/'.length) });
+      } else if (shared && isPage(shared) && !within(branch, shared) && !within(file, 'src/App')) {
+        report('routeEntry');
       } else if (posix.dirname(target) === ownDir) {
         if (isAlias) report('useRelative', relativeSpec(file, target));
       } else if (shared && !within(branch, shared)) {

@@ -4,7 +4,7 @@ The project follows **Simple Architecture**, a React architecture inspired by *C
 
 | Letter | Layer | In Simple Architecture |
 |---|---|---|
-| **V** | View | the component: JSX + `usePresenter(props)` |
+| **V** | View | the component: JSX + `usePresenter(props)`; pages in `src/routes/` |
 | **I** | Interactor = use case = **Task** | plain verb-named functions in `logic/tasks/` (or `src/tasks/` when reused); the business logic |
 | **P** | Presenter | `logic/usePresenter.ts` + hooks: calls tasks, keeps the screen's data from them, UI state, handlers, toasts/navigation |
 | **E** | Entity | stores, get/set only: the global store in `src/entities/` (app-wide data) and local stores of a feature in `Feature/entities/` |
@@ -25,7 +25,7 @@ These rules are portable: they describe the architecture, not one app. A project
 | Rule | File |
 |---|---|
 | Direction of dependencies: often-changed code depends on rarely-changed code; View → Presenter → Tasks → Store; no cycles; contracts between layers (dependency inversion); per-layer import bans | `sa-dependencies.md` |
-| Routing: pages as route components under `App/`; `useNavigate` / `useLocation` / `useSearchParams` only in the presenter layer; tasks never navigate | `sa-routing.md` |
+| Routing: pages in `src/routes/`, listed by a routes component in `App/`; `useNavigate` / `useLocation` / `useSearchParams` only in the presenter layer; tasks never navigate | `sa-routing.md` |
 | A component is View only: JSX + `usePresenter(props)`; no logic → no presenter, texts right in JSX | `sa-view-layer.md` |
 | The presenter is the bridge between the View and the tasks: calls tasks, keeps their data in `useState` and passes it down as props, returns ready-to-render values; reads only global data from the store; takes props whole; no `setState` in render | `sa-presenter-layer.md` |
 | All JS logic of a component lives in its `logic/` folder; tasks in `logic/tasks/` | `sa-logic-folder.md` |
@@ -36,6 +36,7 @@ These rules are portable: they describe the architecture, not one app. A project
 | `lib/` = integration modules with anything third-party (browser APIs, SDKs): `lib/<module>/` entered via `index.ts`, framework-agnostic `core/`, `adapters/` fit it to the consumers (hooks allowed, `useSyncExternalStore` for browser-state subscriptions); adapters depend on core | `sa-lib.md` |
 | Backend: thin routes, tasks without the HTTP framework, entities as plain objects; data rules on the server, presentation on the client | `sa-backend.md` |
 | Utils: everything util-like (convert, transform, calculate, find) is a named function, even single-use; one verb-named function per file, never `utils.ts`; `logic/utils/` for a presenter, next to the task for a task, a lib module for a reusable domain set; no React, no side effects | `sa-utils.md` |
+| Root folders of `src/`: `App/` (the entry), `routes/` (every page), `components/`, `features/` (cross-cutting functionality, one `index` entry), `flows/` (multi-screen scenarios), `modules/` (domain areas), `uiKit/`; adapting to devices | `sa-root-folders.md` |
 | Max **120 lines** per file (ESLint `max-lines`), frontend and backend | `sa-file-size-120.md` |
 | Each component has its own folder (View, `types.ts` with `Props`, `*.module.css`, `logic/`); single-use children nest inside the parent; folders mirror the UI | `sa-component-tree.md` |
 | Imports by tree branch: relative inside the own branch (up and down), `~/` (= `src/` or `server/src/`) only for shared code, never into a sibling branch; the contract via `~types/` | `sa-imports.md` |

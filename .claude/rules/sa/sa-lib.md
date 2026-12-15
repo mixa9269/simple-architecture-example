@@ -11,7 +11,7 @@ The business needs the *result* of an integration — "is the device online", th
 - a browser API: `localStorage`, timers, geolocation, window size, the clipboard;
 - an SDK or a service: maps, analytics, push notifications.
 
-Communication with our backend — requests and its live stream — stays in `src/api/` (`sa-api-layer.md`); a lib module may keep what a task received from there and give access to it. Small app-wide plumbing that integrates nothing (result builders, a pure helper) stays as single files at the top of `lib/`, one purpose per file, without `core/` and `adapters/`.
+Communication with our backend — requests and its live stream — stays in `src/api/` (`sa-api-layer.md`); a lib module may keep what a task received from there and give access to it. **Lib vs feature**: a lib module integrates something third-party — a protocol doesn't care which data it carries. Functionality of the product that shows up in many places (alerts, widgets) is a feature in `src/features/` (`sa-root-folders.md`). Small app-wide plumbing that integrates nothing (result builders, a pure helper) stays as single files at the top of `lib/`, one purpose per file, without `core/` and `adapters/`.
 
 ## Structure
 
@@ -57,7 +57,7 @@ A set of reusable helpers of **one domain** — dates (`formatPostedAt`, `format
 
 - **Presenters** use hook and function adapters for the environment and the UI: a flag, a debounce, the screen size.
 - **Tasks** use them when the result is part of a use case (saving to the device storage) or to hand over what the server sent (a setter of the module).
-- A lib module imports nothing of the app: no `~/App/*`, store, tasks, `~/api/*`, the UI library or `react-router` (ESLint `deps-lib`, `deps-lib-core`, `deps-lib-adapters`). It may use `~types/*`.
+- A lib module imports nothing of the app: no app code (`~/App`, `~/routes`, `~/components`, `~/features`, …), store, tasks, `~/api/*`, the UI library or `react-router` (ESLint `deps-lib`, `deps-lib-core`, `deps-lib-adapters`). It may use `~types/*`.
 
 ## Imports
 

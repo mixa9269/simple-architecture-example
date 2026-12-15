@@ -109,6 +109,7 @@ In short:
 - No `setState` during render; requests are objects in state, cancelled with `AbortController`
 - `types.ts` with `Props` next to each component; imports by tree branch: relative inside a branch, `~/` only for shared code, never into a sibling branch
 - Max 120 lines per file; tree-shaped component folders; `components/` folders hold reusable components only
+- Root folders (lesson 6): `src/App` is the entry (layout, the routes component), `src/routes` holds every page, `src/components` reusable components; `features/`, `flows/` and `modules/` come when the project grows. A page is imported only by the routes component, a feature only through its `index`
 
 ESLint enforcement ([`eslint/simple-architecture.js`](eslint/simple-architecture.js)): file size, hooks in Views, whole props, import paths by tree branch ([`eslint/importPathsRule.js`](eslint/importPathsRule.js)), the presenter in `logic/`, no React/Mantine/`fetch`/transport in tasks, arrow functions in tasks and API objects, no Express in server tasks/entities; per-layer import boundaries and `import-x/no-cycle` ([`eslint/simple-architecture-dependencies.js`](eslint/simple-architecture-dependencies.js)).
 

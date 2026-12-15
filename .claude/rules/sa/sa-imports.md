@@ -24,21 +24,24 @@ The code is a tree; a **branch** is one unit of it:
 
 | File under | Its branch |
 |---|---|
-| `src/App/<Feature>/…` | `src/App/<Feature>` — a page or a feature (`Shop`, `LoginPage`, `AccountBar`) |
-| `src/App/components/<C>/…` | `src/App/components/<C>` — each shared component is its own branch |
+| `src/App/<X>/…` | `src/App/<X>` — a part of the app shell, mounted once (`CartButton`, `AppRoutes`) |
+| `src/routes/<Page>/…` | `src/routes/<Page>` — each page (`Shop`, `LoginPage`) |
+| `src/components/<C>/…` | `src/components/<C>` — each shared component |
+| `src/features/<F>/…`, `src/flows/<F>/…` | each feature, each flow |
+| `src/modules/<M>/<folder>/…` | the same as in `src/`: a domain module has the same folders (`modules/auth/routes/Login`) |
 | `src/<dir>/…` | `src/<dir>` — the app-wide layers `api`, `tasks`, `entities`, `lib`, `testUtils` |
 | `server/src/<dir>/…` | `server/src/<dir>` — the server layers `routes`, `tasks`, `entities`, `lib`, one folder per external API |
 | a root file (`src/main.tsx`, `src/App/App.tsx`, `server/src/app.ts`) | its own folder: it composes the branches below it |
 
 A test in `__tests__/` belongs to the folder it covers.
 
-**Shared code** is what other branches may use: the app-wide layers (`src/api`, `src/tasks`, `src/entities`, `src/lib`, `src/testUtils`), the shared components (`src/App/components/*`), every server layer, and `~types/`.
+**Shared code** is what other branches may use: the app-wide layers (`src/api`, `src/tasks`, `src/entities`, `src/lib`, `src/testUtils`), the shared components (`src/components/*`), the features (through their `index`), the pages (for the routes component only), every server layer, and `~types/`.
 
 ## The three cases
 
 1. **Inside the own branch — a relative path**, down (`./`) and up (`../`): `./logic/usePresenter`, `../types`, `../../tasks/openPage`, `../entities/searchStore`.
-2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/App/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module only through its index: `~/lib/storage`, never `~/lib/storage/core/…` (see `sa-lib.md`).
-3. **A sibling branch — never.** `Shop` does not import from `LoginPage`. If two branches need the same code, move it up to a shared folder (`App/components/`, `src/tasks/`, `src/lib/`, …) and import it from there with `~/` (see `sa-reusable-components.md`).
+2. **Shared code — `~/`**: `~/api/api`, `~/tasks/logOut`, `~/entities/session/sessionSlice`, `~/components/AddToCartButton/AddToCartButton`, `~/routes/authRoutes` (from `server/src/app.ts`). A lib module or a feature only through its index: `~/lib/storage`, `~/features/alerts`, never `~/lib/storage/core/…` (see `sa-lib.md`, `sa-root-folders.md`). A page only from the routes component in `App/`: `~/routes/Shop/Shop`.
+3. **A sibling branch — never.** `Shop` does not import from `LoginPage`. If two branches need the same code, move it up to a shared folder (`src/components/`, `src/tasks/`, `src/lib/`, …) and import it from there with `~/` (see `sa-reusable-components.md`).
 
 Why:
 
@@ -51,13 +54,13 @@ ESLint: `simple-architecture-paths/import-paths` (`eslint/importPathsRule.js`) c
 ## Good
 
 ```ts
-// src/App/Shop/ProductList/ProductCard/logic/usePresenter.ts
+// src/routes/Shop/ProductList/ProductCard/logic/usePresenter.ts
 import type { Props } from '../types';                       // own component: relative
 import { addToCart } from '../../../tasks/addToCart';        // a task of the Shop branch
 import { selectIsInCart } from '~/entities/cart/cartSlice';  // the global store: shared
 import type { Product } from '~types/api';
 
-// src/App/Shop/logic/__tests__/usePresenter.test.ts
+// src/routes/Shop/logic/__tests__/usePresenter.test.ts
 import { usePresenter } from '../usePresenter';               // the folder the test covers
 import { makeProduct } from '~/testUtils/fixtures';           // app-wide test helpers
 
@@ -69,8 +72,9 @@ import { loadCached } from './loadCached';                    // the same layer:
 ## Bad
 
 ```ts
-import { addToCart } from '~/App/Shop/tasks/addToCart';     // inside the own branch via ~/ (use a relative path)
+import { addToCart } from '~/routes/Shop/tasks/addToCart';  // inside the own branch via ~/ (use a relative path)
 import { logOut } from '../../../../tasks/logOut';          // shared code via ../ (use ~/tasks/logOut)
-import { getReturnPath } from '~/App/LoginPage/logic/getReturnPath'; // a sibling branch: move it to a shared folder
-import type { Product } from '@/App/Shop/types';            // old alias
+import { getReturnPath } from '~/routes/LoginPage/logic/utils/getReturnPath'; // another page: move it to a shared folder
+import { Alerts } from '~/features/alerts/components/Alerts/Alerts'; // a feature's internals: use '~/features/alerts'
+import type { Product } from '@/routes/Shop/types';         // old alias
 ```

@@ -1,5 +1,5 @@
 import { Anchor, Badge, Card, Group, Image, Text, Title } from '@mantine/core';
-import { FavoriteStar } from '~/App/components/FavoriteStar/FavoriteStar';
+import { FavoriteStar } from '~/components/FavoriteStar/FavoriteStar';
 import { usePresenter } from './logic/usePresenter';
 import styles from './styles.module.css';
 import type { Props } from './types';

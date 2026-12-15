@@ -18,7 +18,7 @@ A course project on Simple Architecture: search TV shows (TVmaze), favorites per
 
 The rules describe patterns; the code itself is the map. Read the folders instead of relying on a list here.
 
-- `src/App/` — the component tree; folders mirror the UI (`sa-component-tree.md`).
+- `src/App/` — the shell (layout, the routes component, the account bar, render-nothing listeners); `src/routes/` — the pages, each the root of its component tree; `src/components/` — components reused across the app (`sa-root-folders.md`, `sa-component-tree.md`).
 - `src/api/` — the API object over `callApi`; `src/entities/` — the global store; `src/lib/` — integration modules (`core/` + `adapters/`) and small plumbing that is not a task.
 - `server/src/` — routes → tasks → entities, plus `tvmaze/` for the external API (`project-backend.md`).
 - `types/` — types both sides use: the API contract and `TaskResult` (named for what is inside, not "shared").

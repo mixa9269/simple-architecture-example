@@ -26,9 +26,11 @@ The same holds for any code, not only components: branches never import each oth
 
 Benefit: deleting a subtree also deletes the reusable components only it used.
 
+A component that comes with its own store and functions the whole app calls (alerts, widgets) is more than a reusable component: it is a feature in `src/features/` (`sa-root-folders.md`).
+
 ## The same idea for tasks
 
-A task used by one component lives in its `logic/tasks/`. A task reused by several components goes to a `tasks/` folder of their nearest common ancestor (e.g. `Catalog/tasks/`, used only below it), or to the global `src/tasks/` when reused across the app (see `sa-tasks-layer.md`). A reusable component keeps its own tasks inside it: `App/components/AddToCartButton/logic/tasks/addToCart.ts` is used only by `AddToCartButton`, even though the button itself is used in two places.
+A task used by one component lives in its `logic/tasks/`. A task reused by several components goes to a `tasks/` folder of their nearest common ancestor (e.g. `Catalog/tasks/`, used only below it), or to the global `src/tasks/` when reused across the app (see `sa-tasks-layer.md`). A reusable component keeps its own tasks inside it: `components/AddToCartButton/logic/tasks/addToCart.ts` is used only by `AddToCartButton`, even though the button itself is used in two places.
 
 ## Good
 
@@ -36,9 +38,8 @@ A task used by one component lives in its `logic/tasks/`. A task reused by sever
 src/
   components/
     Chip/                     # used by CategoryChips and ProductCard
-  App/
-    components/
-      AddToCartButton/        # used by ProductCard and WishlistItem, both below App
+    AddToCartButton/          # used by the Shop page and the Wishlist page
+  routes/
     Wishlist/WishlistItem/
     Shop/
       components/
@@ -51,7 +52,7 @@ src/
 
 ```
 src/components/
-  ShopHeader/                 # used only once — belongs in Shop/
-App/Shop/ProductList/ProductCard/ProductCard.tsx
-  → import { Chip } from '~/App/Settings/components/Chip/Chip'  # sideways import
+  ShopHeader/                 # used only once — belongs in routes/Shop/
+routes/Shop/ProductList/ProductCard/ProductCard.tsx
+  → import { Chip } from '~/routes/Settings/components/Chip/Chip'  # sideways import
 ```
