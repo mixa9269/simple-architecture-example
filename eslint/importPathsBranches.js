@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const posix = path.posix;
 // Root layers: each is one branch as a whole.
-const SHARED_LAYERS = ['api', 'tasks', 'entities', 'lib', 'testUtils'];
+const SHARED_LAYERS = ['api', 'tasks', 'entities', 'lib', 'testUtils', 'utils'];
 // Root folders of units: each child (a page, a component, a feature, a flow) is its own branch.
 const UNIT_FOLDERS = ['routes', 'components', 'features', 'flows'];
 // Modules entered only through their index.

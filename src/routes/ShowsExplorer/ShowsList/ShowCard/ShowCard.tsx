@@ -1,5 +1,6 @@
 import { Anchor, Badge, Card, Group, Image, Text, Title } from '@mantine/core';
 import { FavoriteStar } from '~/components/FavoriteStar/FavoriteStar';
+import { BuyTicketButton } from '~/modules/tickets/components/BuyTicketButton/BuyTicketButton';
 import { usePresenter } from './logic/usePresenter';
 import styles from './styles.module.css';
 import type { Props } from './types';
@@ -54,6 +55,8 @@ export function ShowCard(props: Props) {
           {summary}
         </Text>
       )}
+
+      <BuyTicketButton show={show} />
     </Card>
   );
 }

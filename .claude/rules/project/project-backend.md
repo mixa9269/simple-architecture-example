@@ -26,7 +26,7 @@ The pattern is `sa-backend.md`; this file names this app's choices.
 - **Login by email**: normalized (trim + lowercase) and format-checked. No password, no sign-up: the first login creates the user.
 - **Identity of a request**: the `X-User-Email` header. The client task passes the email to the API object, the transport sends the header, a route helper parses it.
 - An unknown or missing user gets **401**. On the client a 401 ends the session as `expired` and asks to log in again.
-- Favorites are keyed by the email. Logging out is the client forgetting the email; the data stays for the next login.
+- Favorites and tickets are keyed by the email. Logging out is the client forgetting the email; the data stays for the next login.
 
 ## Live updates: SSE
 

@@ -16,7 +16,7 @@ describe('ServerMessageListener usePresenter', () => {
     const { unmount } = renderHook(() => usePresenter());
     expect(FakeEventSource.last?.url).toMatch(/\/api\/events$/);
 
-    act(() => emitServerMessage({ type: 'feature-flags', flags: { showCardRows: true } }));
+    act(() => emitServerMessage({ type: 'feature-flags', flags: { showCardRows: true, ticketBooking: false } }));
     expect(getFeatureFlag('showCardRows')).toBe(true);
 
     unmount();

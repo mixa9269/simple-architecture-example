@@ -23,6 +23,15 @@ export interface AnalyticsEventProps {
   favorite_failed: { showId: number; showName: string; error: string };
   favorite_login_required: { showId: number; showName: string };
   favorites_opened: { count: number };
+  // Tickets
+  ticket_booking_started: { showId: number; showName: string };
+  ticket_login_required: { showId: number; showName: string };
+  cinema_selected: { showId: number; cinema: string };
+  session_selected: { showId: number; date: string; time: string };
+  seat_selected: { showId: number; seat: string };
+  ticket_purchased: { showId: number; showName: string; cinema: string; date: string; time: string; seat: string };
+  ticket_purchase_failed: { showId: number; error: string };
+  tickets_opened: { count: number };
   // Account
   login_succeeded: Record<string, never>;
   login_failed: { error: string };

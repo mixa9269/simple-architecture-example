@@ -1,7 +1,7 @@
 import type { FeatureFlagName, FeatureFlags } from '~types/api';
 
 /** The defaults: every flag the server knows, off until someone turns it on. */
-const DEFAULTS: FeatureFlags = { showCardRows: false };
+const DEFAULTS: FeatureFlags = { showCardRows: false, ticketBooking: false };
 
 /** In-memory feature flags, shared by every user. Get/set only; rules live in tasks. */
 const featureFlag: FeatureFlags = { ...DEFAULTS };

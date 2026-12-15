@@ -1,0 +1,15 @@
+.option {
+  display: block;
+  width: 100%;
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--app-card-border);
+  border-radius: var(--mantine-radius-lg);
+  background-color: var(--app-card-bg);
+  text-align: left;
+  transition: border-color 150ms ease;
+}
+
+.option:hover,
+.option[data-chosen] {
+  border-color: var(--mantine-primary-color-filled);
+}

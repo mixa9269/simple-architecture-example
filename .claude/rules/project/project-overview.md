@@ -1,6 +1,6 @@
 # This project: TV Shows Explorer
 
-A course project on Simple Architecture: search TV shows (TVmaze), favorites per user, login by email, feature flags pushed live from the server, and our own product analytics. The architecture rules are in `.claude/rules/sa/`; the files here say how **this** app applies them — its stack, its backend and its features. They name the stack and the decisions of this app; the code stays the map of its modules and functions. The `sa/` rules never point here.
+A course project on Simple Architecture: search TV shows (TVmaze), favorites per user, login by email, feature flags pushed live from the server, our own product analytics, and cinema tickets for a show (mock cinemas, a multi-screen booking flow). The architecture rules are in `.claude/rules/sa/`; the files here say how **this** app applies them — its stack, its backend and its features. They name the stack and the decisions of this app; the code stays the map of its modules and functions. The `sa/` rules never point here.
 
 ## Stack
 
@@ -19,6 +19,7 @@ A course project on Simple Architecture: search TV shows (TVmaze), favorites per
 The rules describe patterns; the code itself is the map. Read the folders instead of relying on a list here.
 
 - `src/App/` — the shell (layout, the routes component, the account bar, render-nothing listeners); `src/routes/` — the pages, each the root of its component tree; `src/components/` — components reused across the app (`sa-root-folders.md`, `sa-component-tree.md`).
+- `src/modules/` — domain areas: `tickets/` groups the booking flow, the tickets page and the Buy Ticket button (`sa-root-folders.md`).
 - `src/api/` — the API object over `callApi`; `src/entities/` — the global store; `src/lib/` — integration modules (`core/` + `adapters/`) and small plumbing that is not a task.
 - `server/src/` — routes → tasks → entities, plus `tvmaze/` for the external API (`project-backend.md`).
 - `types/` — types both sides use: the API contract and `TaskResult` (named for what is inside, not "shared").

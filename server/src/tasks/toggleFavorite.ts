@@ -16,7 +16,7 @@ export const toggleFavorite = async (
   id: number,
 ): Promise<ServerTaskResult<ToggleFavoriteAnswer>> => {
   try {
-    const user = requireUser(email);
+    const user = requireUser(email, 'Log in to use favorites');
     if (!user.ok) return user;
     const owner = user.data;
 

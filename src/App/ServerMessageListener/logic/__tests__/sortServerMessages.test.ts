@@ -7,7 +7,7 @@ afterEach(() => setFeatureFlags({}));
 
 describe('sortServerMessages', () => {
   it('sets the feature flags from a feature-flags message', () => {
-    sortServerMessages({ type: 'feature-flags', flags: { showCardRows: true } });
+    sortServerMessages({ type: 'feature-flags', flags: { showCardRows: true, ticketBooking: false } });
     expect(getFeatureFlag('showCardRows')).toBe(true);
   });
 

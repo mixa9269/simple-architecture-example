@@ -10,7 +10,7 @@ export interface EventText {
   title: string;
   details?: string;
   /** The bullet's color: what kind of action it was. */
-  color: 'blue' | 'yellow' | 'teal' | 'gray' | 'red' | 'orange';
+  color: 'blue' | 'yellow' | 'teal' | 'gray' | 'red' | 'orange' | 'grape';
 }
 
 /** A text for every event the app tracks: a new event without its text is a type error. */

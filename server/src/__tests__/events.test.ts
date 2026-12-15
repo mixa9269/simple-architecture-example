@@ -24,11 +24,11 @@ describe('GET /api/events', () => {
     const nextEvent = async () => decoder.decode((await reader.read()).value);
 
     expect(await nextEvent()).toBe(
-      'data: {"type":"feature-flags","flags":{"showCardRows":false}}\n\n',
+      'data: {"type":"feature-flags","flags":{"showCardRows":false,"ticketBooking":false}}\n\n',
     );
     await fetch(`${base}/feature-flags/showCardRows/set?value=true`);
     expect(await nextEvent()).toBe(
-      'data: {"type":"feature-flags","flags":{"showCardRows":true}}\n\n',
+      'data: {"type":"feature-flags","flags":{"showCardRows":true,"ticketBooking":false}}\n\n',
     );
 
     controller.abort();

@@ -1,0 +1,5 @@
+/* At the bottom of a card (a flex column), right under the text of a row. */
+.footer {
+  margin-top: auto;
+  padding-top: var(--mantine-spacing-md);
+}

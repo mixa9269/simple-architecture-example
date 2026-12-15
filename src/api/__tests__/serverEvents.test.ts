@@ -11,8 +11,8 @@ describe('api.serverEvents.listen', () => {
     api.serverEvents.listen(onMessage);
     expect(FakeEventSource.last?.url).toMatch(/\/api\/events$/);
 
-    emitServerMessage({ type: 'feature-flags', flags: { showCardRows: true } });
-    expect(onMessage).toHaveBeenCalledWith({ type: 'feature-flags', flags: { showCardRows: true } });
+    emitServerMessage({ type: 'feature-flags', flags: { showCardRows: true, ticketBooking: false } });
+    expect(onMessage).toHaveBeenCalledWith({ type: 'feature-flags', flags: { showCardRows: true, ticketBooking: false } });
   });
 
   it('skips a malformed message and closes the stream on stop', () => {

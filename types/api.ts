@@ -73,7 +73,7 @@ export interface ApiError {
 }
 
 /** Every feature flag the server knows; a new flag = a new name here + its default on the server. */
-export type FeatureFlagName = 'showCardRows';
+export type FeatureFlagName = 'showCardRows' | 'ticketBooking';
 
 /** The value of every flag: on or off. */
 export type FeatureFlags = Record<FeatureFlagName, boolean>;

@@ -33,6 +33,20 @@ describe('describeEvent', () => {
     );
   });
 
+  it('tells the steps of buying a ticket and the pages of the flow', () => {
+    const bought = { showId: 5, showName: 'Dark', cinema: 'Aurora', date: '2026-12-16', time: '19:45', seat: 'C6' };
+    expect(describeEvent(event('ticket_purchased', bought))).toEqual({
+      title: 'Bought a ticket for “Dark”',
+      details: 'Aurora, 2026-12-16 at 19:45, seat C6',
+      color: 'teal',
+    });
+    expect(describeEvent(event('tickets_opened', { count: 2 })).title).toBe('Saw 2 upcoming shows');
+    expect(describeEvent(event('page_viewed', { path: '/book/5' })).title).toBe('Opened the booking flow');
+    expect(describeEvent(event('page_viewed', { path: '/book/5/seat' })).title).toBe(
+      'Opened the booking step "seat"',
+    );
+  });
+
   it('still shows an action it does not know', () => {
     const unknown = { ...event('search_cleared', {}), name: 'video_played' } as unknown as AnalyticsEvent;
     expect(describeEvent(unknown)).toEqual({ title: 'Unknown action video_played', color: 'gray' });

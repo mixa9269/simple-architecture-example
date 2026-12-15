@@ -3,9 +3,15 @@ import type { EventText, EventTexts } from '../../types';
 import { accountEventTexts } from './accountEventTexts';
 import { favoriteEventTexts } from './favoriteEventTexts';
 import { searchEventTexts } from './searchEventTexts';
+import { ticketEventTexts } from './ticketEventTexts';
 
 /** Every tracked event has its text: a missing one is a type error here. */
-const TEXTS: EventTexts = { ...searchEventTexts, ...favoriteEventTexts, ...accountEventTexts };
+const TEXTS: EventTexts = {
+  ...searchEventTexts,
+  ...favoriteEventTexts,
+  ...ticketEventTexts,
+  ...accountEventTexts,
+};
 
 /**
  * A tracked action in words: "Searched for “house”".

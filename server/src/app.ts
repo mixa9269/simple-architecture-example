@@ -2,10 +2,12 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { analyticsRoutes } from '~/routes/analyticsRoutes';
 import { authRoutes } from '~/routes/authRoutes';
+import { bookingRoutes } from '~/routes/bookingRoutes';
 import { eventsRoutes } from '~/routes/eventsRoutes';
 import { favoritesRoutes } from '~/routes/favoritesRoutes';
 import { featureFlagsRoutes } from '~/routes/featureFlagsRoutes';
 import { showsRoutes } from '~/routes/showsRoutes';
+import { ticketsRoutes } from '~/routes/ticketsRoutes';
 
 /** Allowed origins, comma-separated (e.g. the GitHub Pages site); any origin when not set. */
 function getCorsOrigin(): string[] | boolean {
@@ -28,6 +30,8 @@ export function createApp() {
   app.use('/api/feature-flags', featureFlagsRoutes);
   app.use('/api/events', eventsRoutes);
   app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/booking', bookingRoutes);
+  app.use('/api/tickets', ticketsRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

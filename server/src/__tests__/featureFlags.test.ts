@@ -13,15 +13,15 @@ describe('GET /api/feature-flags', () => {
   it('lists every flag with its default', async () => {
     const res = await request(app).get('/api/feature-flags');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ flags: { showCardRows: false } });
+    expect(res.body).toEqual({ flags: { showCardRows: false, ticketBooking: false } });
   });
 
   it('sets a flag from the address bar', async () => {
     const on = await request(app).get('/api/feature-flags/showCardRows/set?value=on');
-    expect(on.body).toEqual({ flags: { showCardRows: true } });
+    expect(on.body).toEqual({ flags: { showCardRows: true, ticketBooking: false } });
 
     const off = await request(app).get('/api/feature-flags/showCardRows/set?value=0');
-    expect(off.body).toEqual({ flags: { showCardRows: false } });
+    expect(off.body).toEqual({ flags: { showCardRows: false, ticketBooking: false } });
   });
 
   it('answers 400 for a bad value and 404 for an unknown flag', async () => {

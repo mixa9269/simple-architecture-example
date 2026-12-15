@@ -1,0 +1,25 @@
+.screen {
+  height: 6px;
+  margin: 0 auto var(--mantine-spacing-lg);
+  width: 70%;
+  border-radius: 0 0 50% 50%;
+  background: var(--mantine-primary-color-filled);
+  opacity: 0.6;
+}
+
+.hall {
+  overflow-x: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.rowLabel {
+  width: 1.5rem;
+  text-align: center;
+}

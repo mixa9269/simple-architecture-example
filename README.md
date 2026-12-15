@@ -48,6 +48,15 @@ Homework #5 (analytics & utils):
 - **the admin page** `#/admin/analytics` (no link in the UI): the users with collected events, the **Anonymous** group first; a click opens the user's history (`#/admin/analytics/<email>`) — a timeline split by visit, in words ("Searched for “house”", "42 shows found", "Tried to add “Fargo” to favorites as a guest"). The admin pages are not tracked themselves
 - **utils** (lecture 5): pure helpers live in `logic/utils/`, one function per file; a helper shared by a subtree in its `utils/`; ESLint keeps React, the store and the API out of them
 
+Homework #6 (cinema tickets & root folders):
+
+- **Buy ticket** on every show card and row, behind the feature flag `ticketBooking` (off by default): `GET /api/feature-flags/ticketBooking/set?value=on` shows the buttons live, and a **My tickets** button in the header
+- **a flow of screens** `#/book/<showId>/…`: cinema → time → seat (a hall map, taken seats disabled) → summary → **Buy**, then the user's tickets. A Mantine stepper shows the steps and goes back to a passed one; a guest logs in first and comes back into the flow; a step opened without the earlier choices (a reload, a typed address) starts again from the first one
+- **my tickets** `#/tickets`: the user's upcoming shows, earliest first. Kept on the server per user, so they are back after logging in again; a bought seat becomes taken for everyone
+- **mock data on the server**: three cinemas with their halls, four sessions a day for the next 3 days (past ones are not on sale), a few seats already sold; no payment. The server checks the session, the seat and that it is free
+- **a domain module** `src/modules/tickets/` (lesson 6): `components/BuyTicketButton` (used by the search page), `flows/booking/` (its `routes/` — a frame plus the four steps, listed by the app's routes component —, `tasks/`, a local zustand `entities/` store with the choices), `routes/MyTickets`, and `utils/` shared by them
+- **analytics**: the flow tracks the start (or a guest sent to log in), every choice, the purchase or its failure and the opened tickets; the admin page tells them in words
+
 Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications), Redux Toolkit, zustand, React Router, CSS Modules, Express, Vitest.
 
 ## API
@@ -58,6 +67,9 @@ Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications)
 | POST | `/api/login` `{ email }` | `{ user: { email } }` (normalized); 400 for an invalid email |
 | GET | `/api/favorites` | `{ shows }` of the user, newest first |
 | POST | `/api/favorites/:id/toggle` | `{ show, isFavorite, favorites }` |
+| GET | `/api/booking/:showId` | `BookingOptions`: the show, the cinemas with their halls and the sessions on sale (taken seats included) |
+| GET | `/api/tickets` | `{ tickets }`: the user's upcoming tickets, earliest first |
+| POST | `/api/tickets` `{ showId, sessionId, seat }` | `{ ticket }`; 400 for a session not on sale, an unknown or a taken seat |
 | GET | `/api/feature-flags` | `{ flags }`: every flag with its value |
 | GET | `/api/feature-flags/:name/set?value=on\|off` | `{ flags }` after the change; 404 for an unknown flag, 400 for a bad value |
 | GET | `/api/events` | Server-Sent Events: `ServerMessage`s (`{ type: 'feature-flags', flags }`) at once and after every change |
@@ -66,7 +78,7 @@ Stack: Vite, React, TypeScript, [Mantine](https://mantine.dev) (+ notifications)
 | GET | `/api/analytics/users/:key/events` | `{ user, events }` oldest first; 404 for a user without events |
 | GET | `/api/health` | `{ ok: true }` |
 
-Favorites requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts) and [`types/analytics.ts`](types/analytics.ts). The data lives in the server's memory: a restart clears the cache, the users, the favorites (the app then asks to log in again) and the analytics (the newest 500 events per user are kept) and resets the feature flags to their defaults.
+Favorites and tickets requests identify the user by the `X-User-Email` header; an email that has not logged in gets **401**. The contract types are in [`types/api.ts`](types/api.ts), [`types/tickets.ts`](types/tickets.ts) and [`types/analytics.ts`](types/analytics.ts). The data lives in the server's memory: a restart clears the cache, the users, the favorites, the tickets (the app then asks to log in again) and the analytics (the newest 500 events per user are kept) and resets the feature flags to their defaults.
 
 ## Run
 

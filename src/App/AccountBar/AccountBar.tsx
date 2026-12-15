@@ -4,7 +4,7 @@ import { usePresenter } from './logic/usePresenter';
 import styles from './styles.module.css';
 
 export function AccountBar() {
-  const { email, showLogIn, onLogIn, onLogOut } = usePresenter();
+  const { email, showLogIn, showTickets, onLogIn, onOpenTickets, onLogOut } = usePresenter();
 
   if (email === null) {
     return (
@@ -23,6 +23,11 @@ export function AccountBar() {
       <Text size="sm" c="dimmed" className={styles.email}>
         {email}
       </Text>
+      {showTickets && (
+        <Button variant="light" radius="xl" onClick={onOpenTickets}>
+          My tickets
+        </Button>
+      )}
       <FavoritesButton />
       <Button variant="subtle" color="gray" radius="xl" onClick={onLogOut}>
         Log out
