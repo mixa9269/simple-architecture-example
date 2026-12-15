@@ -16,3 +16,9 @@
   -webkit-background-clip: text;
   color: transparent;
 }
+
+/* The title leads home from any page; it keeps the gradient of the title. */
+.homeLink {
+  color: inherit;
+  text-decoration: none;
+}

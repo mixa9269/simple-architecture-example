@@ -1,4 +1,5 @@
 import { Container, Text, Title } from '@mantine/core';
+import { Link } from 'react-router';
 import { AccountBar } from './AccountBar/AccountBar';
 import { AppRoutes } from './AppRoutes/AppRoutes';
 import { PageViewTracker } from './PageViewTracker/PageViewTracker';
@@ -13,7 +14,9 @@ export function App() {
       <AccountBar />
       <header className={styles.header}>
         <Title order={1} className={styles.title}>
-          TV Shows Explorer
+          <Link to="/" className={styles.homeLink}>
+            TV Shows Explorer
+          </Link>
         </Title>
         <Text c="dimmed">Find your next binge — powered by TVmaze</Text>
       </header>
